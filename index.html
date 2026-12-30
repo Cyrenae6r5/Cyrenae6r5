@@ -8,98 +8,123 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  background: #0f0f1a; color: #e8e8f0; min-height: 100vh; padding: 24px;
+  background: linear-gradient(135deg, #0a0a1a 0%, #14142a 100%);
+  color: #e8e8f0; min-height: 100vh; padding: 20px;
 }
-.container { max-width: 1100px; margin: 0 auto; }
+.container { max-width: 1000px; margin: 0 auto; }
 h1 {
-  font-size: 1.8rem; font-weight: 600; margin-bottom: 8px;
-  background: linear-gradient(135deg, #c9a0ff, #7eb8ff);
+  font-size: 2rem; font-weight: 700; margin-bottom: 6px;
+  background: linear-gradient(135deg, #c9a0ff, #7eb8ff, #8affd0);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  letter-spacing: -0.5px;
 }
-.subtitle { color: #8888a0; font-size: 0.9rem; margin-bottom: 24px; }
-.search-bar { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+.subtitle { color: #8080a0; font-size: 0.85rem; margin-bottom: 24px; }
+.search-bar { display: flex; gap: 10px; margin-bottom: 24px; }
 .search-bar input {
-  flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 10px;
-  border: 1px solid #2a2a40; background: #1a1a2e; color: #e8e8f0;
-  font-size: 1rem; outline: none;
+  flex: 1; padding: 14px 18px; border-radius: 14px;
+  border: 1px solid #2a2a4a; background: rgba(26,26,46,0.8);
+  color: #e8e8f0; font-size: 1rem; outline: none;
+  backdrop-filter: blur(10px);
 }
-.search-bar input:focus { border-color: #7eb8ff; }
+.search-bar input:focus { border-color: #7eb8ff; box-shadow: 0 0 0 3px rgba(126,184,255,0.15); }
 .search-bar button {
-  padding: 12px 28px; border-radius: 10px; border: none;
+  padding: 14px 28px; border-radius: 14px; border: none;
   background: linear-gradient(135deg, #6b4cff, #4a8cff);
   color: #fff; font-size: 1rem; font-weight: 600;
-  cursor: pointer; transition: opacity 0.2s;
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+  box-shadow: 0 4px 15px rgba(107,76,255,0.4);
 }
-.search-bar button:hover { opacity: 0.85; }
+.search-bar button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,76,255,0.5); }
 .search-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status {
-  padding: 12px 16px; border-radius: 10px; background: #1a1a2e;
-  border: 1px solid #2a2a40; margin-bottom: 20px;
-  font-size: 0.9rem; color: #a0a0b8;
-  white-space: pre-wrap; word-break: break-word;
+  padding: 12px 16px; border-radius: 12px;
+  background: rgba(26,26,46,0.8); border: 1px solid #2a2a4a;
+  margin-bottom: 20px; font-size: 0.9rem; color: #a0a0c0;
+  backdrop-filter: blur(10px);
 }
-.status.error { border-color: #ff4a6a; color: #ff8a9a; }
-.status.success { border-color: #4aff8a; color: #8affaa; }
+.status.error { border-color: #ff4a6a; color: #ff8a9a; background: rgba(255,74,106,0.08); }
+.status.success { border-color: #4aff8a; color: #8affaa; background: rgba(74,255,138,0.08); }
+
 .character-grid {
-  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 16px; margin-bottom: 32px;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 14px; margin-bottom: 28px;
 }
 .character-card {
-  background: #1a1a2e; border: 1px solid #2a2a40; border-radius: 12px;
-  padding: 16px; cursor: pointer; transition: all 0.2s; text-align: center;
+  background: linear-gradient(160deg, rgba(30,30,55,0.9), rgba(20,20,40,0.9));
+  border: 1px solid #2a2a4a; border-radius: 16px;
+  padding: 16px 12px; cursor: pointer; transition: all 0.2s;
+  text-align: center; backdrop-filter: blur(10px);
 }
-.character-card:hover { border-color: #7eb8ff; transform: translateY(-2px); }
+.character-card:hover {
+  border-color: #7eb8ff; transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(126,184,255,0.2);
+}
 .character-card.selected {
   border-color: #c9a0ff;
-  box-shadow: 0 0 0 2px rgba(201, 160, 255, 0.3);
+  box-shadow: 0 0 0 2px rgba(201,160,255,0.4), 0 8px 25px rgba(201,160,255,0.25);
 }
 .character-card .avatar {
-  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px;
-  background: #2a2a40; display: flex; align-items: center;
-  justify-content: center; font-size: 1.6rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
+  width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 10px;
+  background: linear-gradient(135deg, #2a2a4a, #1e1e3a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
+  border: 2px solid rgba(201,160,255,0.3);
 }
 .character-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
-.character-card .name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
-.character-card .level { font-size: 0.8rem; color: #8888a0; }
+.character-card .name { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; color: #f0f0ff; }
+.character-card .level { font-size: 0.78rem; color: #8080a0; }
+
 .detail-panel {
-  background: #1a1a2e; border: 1px solid #2a2a40;
-  border-radius: 12px; padding: 24px; margin-top: 8px;
+  background: linear-gradient(160deg, rgba(30,30,55,0.95), rgba(20,20,40,0.95));
+  border: 1px solid #2a2a4a; border-radius: 20px;
+  padding: 28px; margin-top: 8px; backdrop-filter: blur(12px);
+  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
 }
 .detail-header {
   display: flex; gap: 20px; align-items: center;
-  margin-bottom: 24px; flex-wrap: wrap;
+  margin-bottom: 24px; padding-bottom: 20px;
+  border-bottom: 1px solid #2a2a4a;
 }
 .detail-header .big-avatar {
-  width: 100px; height: 100px; border-radius: 50%;
-  background: #2a2a40; display: flex; align-items: center;
-  justify-content: center; font-size: 2.2rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
+  width: 96px; height: 96px; border-radius: 50%;
+  background: linear-gradient(135deg, #2a2a4a, #1e1e3a);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
+  border: 3px solid rgba(201,160,255,0.4);
+  box-shadow: 0 0 20px rgba(201,160,255,0.25);
 }
 .detail-header .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
-.detail-header .info h2 { font-size: 1.4rem; margin-bottom: 6px; }
-.detail-header .info .meta { color: #8888a0; font-size: 0.9rem; }
-.build-section { margin-top: 20px; }
+.detail-header .info h2 { font-size: 1.5rem; margin-bottom: 6px; color: #fff; }
+.detail-header .info .meta { color: #9a9ac0; font-size: 0.9rem; }
+
+.build-section { margin-top: 24px; }
 .build-section h3 {
-  font-size: 1rem; color: #c9a0ff; margin-bottom: 12px;
-  text-transform: uppercase; letter-spacing: 0.5px;
+  font-size: 0.9rem; color: #c9a0ff; margin-bottom: 12px;
+  text-transform: uppercase; letter-spacing: 1px; font-weight: 700;
 }
 .stat-row {
-  display: flex; justify-content: space-between;
-  padding: 8px 12px; background: #22223a; border-radius: 8px;
-  margin-bottom: 6px; font-size: 0.9rem;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: rgba(34,34,58,0.7);
+  border-radius: 10px; margin-bottom: 6px; font-size: 0.9rem;
+  border: 1px solid rgba(42,42,74,0.6);
 }
-.stat-row .label { color: #8888a0; }
-.stat-row .value { font-weight: 600; }
+.stat-row .label { color: #9a9ac0; }
+.stat-row .value { font-weight: 600; color: #e8e8f0; }
+
 .relic-list { display: flex; flex-direction: column; gap: 8px; }
 .relic-item {
   display: flex; justify-content: space-between; align-items: center;
-  padding: 10px 14px; background: #22223a;
-  border-radius: 8px; font-size: 0.9rem;
+  padding: 12px 14px; background: rgba(34,34,58,0.7);
+  border-radius: 10px; font-size: 0.88rem;
+  border: 1px solid rgba(42,42,74,0.6);
 }
-.relic-item .slot { color: #7eb8ff; font-weight: 600; min-width: 70px; }
-.relic-item .set-name { flex: 1; }
+.relic-item .slot { color: #7eb8ff; font-weight: 600; min-width: 60px; }
+.relic-item .set-name { flex: 1; color: #d0d0f0; }
 .relic-item .main-stat { color: #c9a0ff; font-weight: 600; }
-.empty-state { text-align: center; padding: 48px 24px; color: #666680; }
+
+.empty-state { text-align: center; padding: 40px 20px; color: #606080; }
 .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+
 @media (max-width: 600px) {
   body { padding: 12px; }
   .character-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
@@ -112,7 +137,7 @@ h1 {
   <h1>HSR Builds Viewer</h1>
   <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID</p>
   <div class="search-bar">
-    <input type="text" id="uidInput" placeholder="Введите любой UID" maxlength="12" />
+    <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" value="713191418" />
     <button id="loadBtn">Загрузить</button>
   </div>
   <div id="status" class="status" style="display:none;"></div>
@@ -121,69 +146,77 @@ h1 {
 </div>
 
 <script>
-// Словарь имён персонажей по ID
-const CHAR_NAMES = {
-  1001: 'Март 7', 1002: 'Дань Хэн', 1003: 'Химеко', 1004: 'Вельт',
-  1005: 'Кафка', 1006: 'Блэйд', 1008: 'Аргенти', 1009: 'Аста',
-  1013: 'Херта', 1014: 'Джэд', 1101: 'Броня', 1102: 'Зеле',
-  1103: 'Сэмпо', 1104: 'Наташа', 1105: 'Клара', 1106: 'Сушан',
-  1107: 'Хук', 1110: 'Линь Сюэ', 1111: 'Лоча', 1112: 'Топаз',
-  1201: 'Цинцюэ', 1202: 'Тинъюн', 1203: 'Юй Кун', 1204: 'Фу Сюань',
-  1205: 'Байлу', 1206: 'Цзин Юань', 1207: 'Яньцин', 1208: 'Вельт',
-  1211: 'Ботан', 1212: 'Галлахер', 1213: 'Миша', 1214: 'Ханя',
-  1215: 'Спаркл', 1217: 'Блэйд', 1301: 'Арчер', 1302: 'Кастор',
-  1303: 'Трибби', 1304: 'Химера', 1305: 'Феixiao', 1306: 'Цзяоцю',
-  1307: 'Моца', 1308: 'Аглая', 1309: 'Трибби', 1310: 'Кастор',
-  1311: 'Анакса', 1312: 'Гиацин', 1313: 'Цифер', 1314: 'Полина',
-  1315: 'Пирс', 1316: 'Эван', 1317: 'Сяо', 1318: 'Кай', 1319: 'Реми',
-  1401: 'Цзинлю', 1402: 'Аргенти', 1403: 'Моца', 1404: 'Аглая',
-  1405: 'Трибби', 1406: 'Кастор', 1407: 'Анакса', 1408: 'Гиацин',
-  1409: 'Цифер', 1410: 'Полина', 1411: 'Пирс', 1412: 'Эван',
-  1413: 'Сяо', 1414: 'Кай', 1415: 'Реми', 1416: 'Трибби',
-  1501: 'Фу Сюань', 1502: 'Кастор', 1503: 'Трибби', 1504: 'Анакса',
-  1505: 'Гиацин', 1506: 'Цифер', 1507: 'Полина', 1508: 'Пирс',
-  1509: 'Эван', 1510: 'Сяо', 1511: 'Кай', 1512: 'Реми',
-  1513: 'Март 7', 1514: 'Дань Хэн', 1515: 'Химеко', 1516: 'Вельт'
-};
-
-const STAT_NAMES = {
-  1: 'HP', 2: 'ATK', 3: 'DEF', 4: 'HP%', 5: 'ATK%', 6: 'DEF%',
-  7: 'SPD', 8: 'CRIT Rate', 9: 'CRIT DMG', 10: 'Break Effect',
-  11: 'Energy Regen', 12: 'Effect Hit Rate', 13: 'Effect RES'
-};
-
-let currentData = null;
+// Справочники (будут загружены с GitHub HSRMaps)
+let CHAR_DATA = {};
+let LC_DATA = {};
+let RELIC_DATA = {};
 
 const uidInput = document.getElementById('uidInput');
 const loadBtn = document.getElementById('loadBtn');
 const statusEl = document.getElementById('status');
 const characterGrid = document.getElementById('characterGrid');
 const detailPanel = document.getElementById('detailPanel');
+let currentData = null;
 
-function showStatus(msg, type = 'info') {
-  statusEl.style.display = 'block';
-  statusEl.className = 'status ' + type;
-  statusEl.textContent = msg;
+const STAT_NAMES = {
+  1:'HP', 2:'ATK', 3:'DEF', 4:'HP%', 5:'ATK%', 6:'DEF%',
+  7:'SPD', 8:'CRIT Rate', 9:'CRIT DMG', 10:'Break Effect',
+  11:'Energy Regen', 12:'Effect Hit Rate', 13:'Effect RES'
+};
+const SLOT_NAMES = {
+  1:'Голова', 2:'Руки', 3:'Тело', 4:'Ноги', 5:'Планарная сфера', 6:'Верёвка'
+};
+
+function showStatus(msg, type='info') {
+  statusEl.style.display='block';
+  statusEl.className='status '+type;
+  statusEl.textContent=msg;
+}
+
+async function loadDictionaries() {
+  try {
+    const base = 'https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en';
+    const [chars, lcs, relics] = await Promise.all([
+      fetch(`${base}/avatar.json`).then(r=>r.json()).catch(()=>({})),
+      fetch(`${base}/light_cone.json`).then(r=>r.json()).catch(()=>({})),
+      fetch(`${base}/relic.json`).then(r=>r.json()).catch(()=>({}))
+    ]);
+    CHAR_DATA = chars;
+    LC_DATA = lcs;
+    RELIC_DATA = relics;
+  } catch(e) { console.warn('Справочники не загружены', e); }
 }
 
 function getCharName(av) {
   const id = av.avatarId ?? av.avatar_id ?? av.id ?? 0;
-  return av.name || CHAR_NAMES[id] || `Персонаж #${id}`;
+  const c = CHAR_DATA[String(id)];
+  return av.name || (c && c.name) || `Персонаж #${id}`;
 }
-
-function getInitial(name) {
-  return (name || '?').trim().charAt(0).toUpperCase();
+function getCharIcon(av) {
+  const id = av.avatarId ?? av.avatar_id ?? av.id ?? 0;
+  const c = CHAR_DATA[String(id)];
+  if (c && c.icon) return `https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en/${c.icon}`;
+  return av.icon || '';
 }
-
-function getStatName(statId) {
-  return STAT_NAMES[statId] || `Стат #${statId}`;
+function getLCName(lc) {
+  const id = lc.item_id ?? lc.itemId ?? lc.id ?? 0;
+  const l = LC_DATA[String(id)];
+  return lc.name || (l && l.name) || `Конус #${id}`;
 }
+function getRelicSetName(r) {
+  const id = r.setId ?? r.set_id ?? 0;
+  const s = RELIC_DATA[String(id)];
+  return r.setName || r.set_name || (s && s.name) || `Сет #${id}`;
+}
+function getInitial(name) { return (name||'?').trim().charAt(0).toUpperCase(); }
+function getStatName(id) { return STAT_NAMES[id] || `Стат #${id}`; }
 
 async function loadShowcase(uid) {
   if (!uid || uid.length < 9) { showStatus('Введите корректный UID', 'error'); return; }
   loadBtn.disabled = true;
   characterGrid.innerHTML = '';
   detailPanel.style.display = 'none';
+  await loadDictionaries();
 
   try {
     showStatus('Загрузка данных...', 'info');
@@ -200,7 +233,7 @@ async function loadShowcase(uid) {
     currentData = { data, list };
     renderGrid(list);
     showStatus(`Загружено персонажей: ${list.length}. Нажми на карточку.`, 'success');
-  } catch (e) {
+  } catch(e) {
     showStatus(`Ошибка: ${e.message}`, 'error');
   }
   loadBtn.disabled = false;
@@ -213,10 +246,8 @@ function renderGrid(avatars) {
     card.className = 'character-card';
     const id = av.avatarId ?? av.avatar_id ?? av.id;
     card.dataset.id = id;
-
     const name = getCharName(av);
-    const iconUrl = av.icon || av.avatar_icon || '';
-
+    const iconUrl = getCharIcon(av);
     card.innerHTML = `
       <div class="avatar">
         ${iconUrl ? `<img src="${iconUrl}" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
@@ -241,9 +272,12 @@ function selectCharacter(id) {
 function renderDetail(av) {
   detailPanel.style.display = 'block';
   const name = getCharName(av);
+  const iconUrl = getCharIcon(av);
   let html = `
     <div class="detail-header">
-      <div class="big-avatar">${getInitial(name)}</div>
+      <div class="big-avatar">
+        ${iconUrl ? `<img src="${iconUrl}" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
+      </div>
       <div class="info">
         <h2>${name}</h2>
         <div class="meta">Уровень ${av.level || '?'} · Эйдолон ${av.rank || 0}</div>
@@ -255,7 +289,7 @@ function renderDetail(av) {
   const lc = av.equipment || av.light_cone;
   if (lc) {
     html += `<div class="build-section"><h3>Световой конус</h3>
-      <div class="stat-row"><span class="label">${lc.name || lc.item_id || '?'}</span>
+      <div class="stat-row"><span class="label">${getLCName(lc)}</span>
       <span class="value">Ур. ${lc.level || '?'} · ${lc.rank || 0}★</span></div></div>`;
   }
 
@@ -264,17 +298,21 @@ function renderDetail(av) {
   if (relics && relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     relics.forEach(r => {
-      const mainStat = r.mainAffixData || (r.main_stat ? `${r.main_stat.name}: ${r.main_stat.value}` : '');
+      const slot = SLOT_NAMES[r.slotId || r.slot || 0] || '?';
+      const setName = getRelicSetName(r);
+      let mainStat = '?';
+      if (r.mainAffixData) mainStat = `${getStatName(r.mainAffixData.propertyType)}: ${r.mainAffixData.value}`;
+      else if (r.main_stat) mainStat = `${r.main_stat.name}: ${r.main_stat.value}`;
       html += `<div class="relic-item">
-        <span class="slot">${r.slotId || r.slot || '?'}</span>
-        <span class="set-name">${r.setName || r.set_name || r.setId || '?'}</span>
+        <span class="slot">${slot}</span>
+        <span class="set-name">${setName}</span>
         <span class="main-stat">${mainStat}</span>
       </div>`;
     });
     html += `</div></div>`;
   }
 
-  // Характеристики
+  // Статы
   if (av.stats && av.stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     av.stats.forEach(s => {
