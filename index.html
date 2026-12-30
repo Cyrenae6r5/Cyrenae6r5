@@ -16,7 +16,6 @@ h1 {
   font-size: 2.1rem; font-weight: 800; margin-bottom: 6px;
   background: linear-gradient(135deg, #c9a0ff, #7eb8ff 50%, #8affd0);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  letter-spacing: -0.5px;
 }
 .subtitle { color: #8a8ab0; font-size: 0.9rem; margin-bottom: 26px; }
 .search-bar { display: flex; gap: 10px; margin-bottom: 22px; }
@@ -24,24 +23,16 @@ h1 {
   flex: 1; min-width: 0; padding: 14px 18px; border-radius: 14px;
   border: 1px solid #2e2e56; background: rgba(22,22,44,0.85);
   color: #f0f0ff; font-size: 1rem; outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.search-bar input:focus {
-  border-color: #7eb8ff;
-  box-shadow: 0 0 0 3px rgba(126,184,255,0.18);
-}
+.search-bar input:focus { border-color: #7eb8ff; box-shadow: 0 0 0 3px rgba(126,184,255,0.18); }
 .search-bar button {
   padding: 14px 28px; border-radius: 14px; border: none;
   background: linear-gradient(135deg, #6b4cff, #4a8cff);
   color: #fff; font-size: 1rem; font-weight: 700;
-  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
-  box-shadow: 0 6px 20px rgba(107,76,255,0.45);
-  white-space: nowrap;
+  cursor: pointer; transition: transform 0.15s;
+  box-shadow: 0 6px 20px rgba(107,76,255,0.45); white-space: nowrap;
 }
-.search-bar button:hover:not(:disabled) {
-  transform: translateY(-1px);
-  box-shadow: 0 8px 26px rgba(107,76,255,0.6);
-}
+.search-bar button:hover:not(:disabled) { transform: translateY(-1px); }
 .search-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status {
   padding: 12px 16px; border-radius: 12px;
@@ -62,13 +53,10 @@ h1 {
   transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
   text-align: center;
 }
-.character-card:hover {
-  border-color: #7eb8ff; transform: translateY(-3px);
-  box-shadow: 0 10px 28px rgba(126,184,255,0.22);
-}
+.character-card:hover { border-color: #7eb8ff; transform: translateY(-3px); }
 .character-card.selected {
   border-color: #c9a0ff;
-  box-shadow: 0 0 0 2px rgba(201,160,255,0.45), 0 10px 28px rgba(201,160,255,0.25);
+  box-shadow: 0 0 0 2px rgba(201,160,255,0.45);
 }
 .character-card .avatar {
   width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 10px;
@@ -76,20 +64,14 @@ h1 {
   display: flex; align-items: center; justify-content: center;
   font-size: 1.7rem; font-weight: 800; color: #c9a0ff;
   overflow: hidden; border: 2px solid rgba(201,160,255,0.35);
-  box-shadow: 0 0 18px rgba(201,160,255,0.18);
 }
 .character-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
-.character-card .name {
-  font-weight: 700; font-size: 0.93rem; margin-bottom: 4px;
-  color: #f4f4ff; line-height: 1.25;
-}
+.character-card .name { font-weight: 700; font-size: 0.93rem; margin-bottom: 4px; color: #f4f4ff; }
 .character-card .level { font-size: 0.78rem; color: #8a8ab0; }
-
 .detail-panel {
   background: linear-gradient(160deg, rgba(32,32,60,0.96), rgba(18,18,36,0.96));
   border: 1px solid #2e2e56; border-radius: 22px;
-  padding: 28px; margin-top: 10px;
-  box-shadow: 0 14px 50px rgba(0,0,0,0.45);
+  padding: 28px; margin-top: 10px; box-shadow: 0 14px 50px rgba(0,0,0,0.45);
 }
 .detail-header {
   display: flex; gap: 22px; align-items: center;
@@ -102,13 +84,11 @@ h1 {
   display: flex; align-items: center; justify-content: center;
   font-size: 2.4rem; font-weight: 800; color: #c9a0ff;
   overflow: hidden; border: 3px solid rgba(201,160,255,0.45);
-  box-shadow: 0 0 26px rgba(201,160,255,0.25);
-  flex-shrink: 0;
+  box-shadow: 0 0 26px rgba(201,160,255,0.25); flex-shrink: 0;
 }
 .detail-header .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .detail-header .info h2 { font-size: 1.55rem; margin-bottom: 6px; color: #fff; }
 .detail-header .info .meta { color: #a0a0c8; font-size: 0.92rem; }
-
 .build-section { margin-top: 26px; }
 .build-section h3 {
   font-size: 0.85rem; color: #c9a0ff; margin-bottom: 12px;
@@ -122,7 +102,6 @@ h1 {
 }
 .stat-row .label { color: #a0a0c8; }
 .stat-row .value { font-weight: 700; color: #f0f0ff; }
-
 .relic-list { display: flex; flex-direction: column; gap: 8px; }
 .relic-item {
   display: flex; justify-content: space-between; align-items: center;
@@ -130,14 +109,11 @@ h1 {
   border-radius: 11px; font-size: 0.88rem;
   border: 1px solid rgba(46,46,86,0.7); flex-wrap: wrap;
 }
-.relic-item .slot {
-  color: #7eb8ff; font-weight: 700; min-width: 76px;
-}
+.relic-item .slot { color: #7eb8ff; font-weight: 700; min-width: 76px; }
 .relic-item .set-name { flex: 1; color: #e0e0f8; min-width: 120px; }
 .relic-item .main-stat { color: #c9a0ff; font-weight: 700; text-align: right; }
 .empty-state { text-align: center; padding: 44px 20px; color: #6a6a90; }
 .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
-
 @media (max-width: 600px) {
   body { padding: 14px 10px 40px; }
   h1 { font-size: 1.6rem; }
@@ -165,7 +141,6 @@ h1 {
 </div>
 
 <script>
-// ================== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ==================
 let CHAR_DATA = {};
 let LC_DATA = {};
 let RELIC_DATA = {};
@@ -177,21 +152,14 @@ const statusEl = document.getElementById('status');
 const characterGrid = document.getElementById('characterGrid');
 const detailPanel = document.getElementById('detailPanel');
 
-// ================== ВСТРОЕННЫЕ СПРАВОЧНИКИ ==================
 const STAT_NAMES = {
-  1: 'HP', 2: 'ATK', 3: 'DEF',
-  4: 'HP%', 5: 'ATK%', 6: 'DEF%',
+  1: 'HP', 2: 'ATK', 3: 'DEF', 4: 'HP%', 5: 'ATK%', 6: 'DEF%',
   7: 'Скорость', 8: 'Шанс крита', 9: 'Крит. урон',
-  10: 'Эффект пробития', 11: 'Восст. энергии',
-  12: 'Точность эффекта', 13: 'Сопр. эффектам'
+  10: 'Эффект пробития', 11: 'Восст. энергии', 12: 'Точность эффекта', 13: 'Сопр. эффектам'
 };
+const SLOT_NAMES = { 1: 'Голова', 2: 'Руки', 3: 'Тело', 4: 'Ноги', 5: 'Сфера', 6: 'Верёвка' };
 
-const SLOT_NAMES = {
-  1: 'Голова', 2: 'Руки', 3: 'Тело',
-  4: 'Ноги', 5: 'Сфера', 6: 'Верёвка'
-};
-
-const CHAR_NAMES = {
+const CHAR_NAMES_FALLBACK = {
   1001: 'Март 7', 1002: 'Дань Хэн', 1003: 'Химеко', 1004: 'Вельт',
   1005: 'Кафка', 1006: 'Блэйд', 1008: 'Аргенти', 1009: 'Аста',
   1013: 'Херта', 1014: 'Джэд', 1101: 'Броня', 1102: 'Зеле',
@@ -215,30 +183,20 @@ const CHAR_NAMES = {
   1513: 'Март 7', 1514: 'Дань Хэн', 1515: 'Химеко', 1516: 'Вельт'
 };
 
-// ================== УТИЛИТЫ ==================
 function showStatus(msg, type = 'info') {
   statusEl.style.display = 'block';
   statusEl.className = 'status ' + type;
   statusEl.textContent = msg;
 }
-
-function getInitial(name) {
-  return (name || '?').trim().charAt(0).toUpperCase();
-}
-
-function getStatName(id) {
-  return STAT_NAMES[id] || `Стат #${id}`;
-}
-
-function getSlotName(id) {
-  return SLOT_NAMES[id] || `Слот #${id}`;
-}
+function getInitial(name) { return (name || '?').trim().charAt(0).toUpperCase(); }
+function getStatName(id) { return STAT_NAMES[id] || `Стат #${id}`; }
+function getSlotName(id) { return SLOT_NAMES[id] || `Слот #${id}`; }
 
 function getCharName(av) {
   const id = Number(av.avatarId ?? av.avatar_id ?? av.id ?? 0);
   if (av.name) return av.name;
   if (CHAR_DATA[String(id)]?.name) return CHAR_DATA[String(id)].name;
-  if (CHAR_NAMES[id]) return CHAR_NAMES[id];
+  if (CHAR_NAMES_FALLBACK[id]) return CHAR_NAMES_FALLBACK[id];
   return `Персонаж #${id}`;
 }
 
@@ -250,45 +208,41 @@ function getCharIcon(av) {
     return `https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en/${fromDict}`;
   }
   if (av.icon) return av.icon;
-  if (av.avatar_icon) return `https://enka.network/ui/${av.avatar_icon}.png`;
   return '';
 }
 
-function getLCName(lc) {
-  const id = Number(lc.item_id ?? lc.itemId ?? lc.id ?? 0);
-  if (lc.name) return lc.name;
-  if (LC_DATA[String(id)]?.name) return LC_DATA[String(id)].name;
-  return `Световой конус #${id}`;
+function getLCNameFromFlat(flat) {
+  if (!flat) return 'Световой конус';
+  if (flat.nameTextHashMap) {
+    const key = String(flat.nameTextHashMap);
+    if (LC_DATA[key]?.name) return LC_DATA[key].name;
+  }
+  return flat.nameTextHashMap ? `Конус ${flat.nameTextHashMap}` : 'Световой конус';
 }
 
-function getRelicSetName(r) {
-  const id = Number(r.set_id ?? r.setId ?? 0);
-  if (r.setName) return r.setName;
-  if (RELIC_DATA[String(id)]?.name) return RELIC_DATA[String(id)].name;
-  return `Сет #${id}`;
+function getRelicSetNameFromFlat(flat) {
+  if (!flat) return 'Сет';
+  if (flat.setNameTextHashMap) {
+    const key = String(flat.setNameTextHashMap);
+    if (RELIC_DATA[key]?.name) return RELIC_DATA[key].name;
+  }
+  return flat.setNameTextHashMap ? `Сет ${flat.setNameTextHashMap}` : 'Сет';
 }
 
 function formatStatValue(type, value) {
   if (value === null || value === undefined) return '?';
   const isPercent = [4, 5, 6, 8, 9, 10, 11, 12, 13].includes(Number(type));
-  if (isPercent) {
-    const pct = Number(value) * 100;
-    return `${pct.toFixed(1)}%`;
-  }
+  if (isPercent) return `${(Number(value) * 100).toFixed(1)}%`;
   return String(Math.round(Number(value)));
 }
 
-// ================== ЗАГРУЗКА ЧЕРЕЗ ПРОКСИ ==================
 async function fetchViaProxy(url) {
   const proxyUrl = `/.netlify/functions/proxy?url=${encodeURIComponent(url)}`;
   const resp = await fetch(proxyUrl);
   if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const text = await resp.text();
-  try {
-    return JSON.parse(text);
-  } catch (e) {
-    const s = text.indexOf('{');
-    const en = text.lastIndexOf('}');
+  try { return JSON.parse(text); } catch (e) {
+    const s = text.indexOf('{'); const en = text.lastIndexOf('}');
     if (s >= 0 && en > s) return JSON.parse(text.slice(s, en + 1));
     throw new Error('Ответ не JSON');
   }
@@ -302,22 +256,18 @@ async function loadDictionaries() {
     if (chars && Object.keys(chars).length) CHAR_DATA = chars;
   } catch (e) { console.warn('avatar.json', e); }
   try {
-    const lcs = await fetchViaProxy(`${base}/light_cone.json`).catch(() => ({}));
+    const lcs = await fetchViaProxy(`${base}/weapons.json`).catch(() => ({}));
     if (lcs && Object.keys(lcs).length) LC_DATA = lcs;
-  } catch (e) { console.warn('light_cone.json', e); }
+  } catch (e) { console.warn('weapons.json', e); }
   try {
-    const relics = await fetchViaProxy(`${base}/relic.json`).catch(() => ({}));
+    const relics = await fetchViaProxy(`${base}/relicset.json`).catch(() => ({}));
     if (relics && Object.keys(relics).length) RELIC_DATA = relics;
-  } catch (e) { console.warn('relic.json', e); }
+  } catch (e) { console.warn('relicset.json', e); }
 }
 
-// ================== ЗАГРУЗКА ВИТРИНЫ ==================
 async function loadShowcase(uid) {
   uid = String(uid).trim();
-  if (!uid || uid.length < 9) {
-    showStatus('Введите корректный UID (9–12 цифр)', 'error');
-    return;
-  }
+  if (!uid || uid.length < 9) { showStatus('Введите корректный UID (9–12 цифр)', 'error'); return; }
   loadBtn.disabled = true;
   characterGrid.innerHTML = '';
   detailPanel.style.display = 'none';
@@ -329,30 +279,21 @@ async function loadShowcase(uid) {
     showStatus('Загрузка данных игрока...', 'info');
     const data = await fetchViaProxy(`https://enka.network/api/hsr/uid/${uid}`);
 
-    let list = null;
-    if (Array.isArray(data.avatar_list)) list = data.avatar_list;
-    if (!list && data.detailInfo && Array.isArray(data.detailInfo.avatarDetailList)) {
-      list = data.detailInfo.avatarDetailList;
-    }
-    if (!list && data.detailInfo && Array.isArray(data.detailInfo.avatar_list)) {
-      list = data.detailInfo.avatar_list;
-    }
-    if (!list || list.length === 0) {
-      throw new Error('Витрина пуста или закрыта');
-    }
+    let list = data.avatar_list;
+    if (!list && data.detailInfo && Array.isArray(data.detailInfo.avatarDetailList)) list = data.detailInfo.avatarDetailList;
+    if (!list && data.detailInfo && Array.isArray(data.detailInfo.avatar_list)) list = data.detailInfo.avatar_list;
+    if (!list || list.length === 0) throw new Error('Витрина пуста или закрыта');
 
     currentData = { data, list };
     renderGrid(list);
-    showStatus(`Загружено персонажей: ${list.length}. Нажми на карточку, чтобы увидеть сборку.`, 'success');
+    showStatus(`Загружено персонажей: ${list.length}. Нажми на карточку.`, 'success');
   } catch (e) {
     console.error(e);
     showStatus(`Ошибка загрузки: ${e.message}`, 'error');
   }
-
   loadBtn.disabled = false;
 }
 
-// ================== РЕНДЕР СЕТКИ ==================
 function renderGrid(avatars) {
   characterGrid.innerHTML = '';
   avatars.forEach(av => {
@@ -360,102 +301,90 @@ function renderGrid(avatars) {
     card.className = 'character-card';
     const id = av.avatarId ?? av.avatar_id ?? av.id;
     card.dataset.id = id;
-
     const name = getCharName(av);
     const iconUrl = getCharIcon(av);
-
     card.innerHTML = `
       <div class="avatar">
-        ${iconUrl
-          ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">`
-          : getInitial(name)}
+        ${iconUrl ? `<img src="${iconUrl}" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="name">${name}</div>
       <div class="level">Ур. ${av.level ?? '?'}</div>
     `;
-
     card.addEventListener('click', () => selectCharacter(id));
     characterGrid.appendChild(card);
   });
 }
 
-// ================== ВЫБОР ПЕРСОНАЖА ==================
 function selectCharacter(id) {
   if (!currentData) return;
   document.querySelectorAll('.character-card').forEach(c =>
     c.classList.toggle('selected', c.dataset.id === String(id))
   );
-  const av = currentData.list.find(a =>
-    String(a.avatarId ?? a.avatar_id ?? a.id) === String(id)
-  );
+  const av = currentData.list.find(a => String(a.avatarId ?? a.avatar_id ?? a.id) === String(id));
   if (av) renderDetail(av);
 }
 
-// ================== ДЕТАЛЬНАЯ КАРТОЧКА ==================
 function renderDetail(av) {
   detailPanel.style.display = 'block';
-
   const name = getCharName(av);
   const iconUrl = getCharIcon(av);
   const rank = av.rank ?? av.rank_level ?? 0;
-  const level = av.level ?? '?';
 
   let html = `
     <div class="detail-header">
       <div class="big-avatar">
-        ${iconUrl
-          ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">`
-          : getInitial(name)}
+        ${iconUrl ? `<img src="${iconUrl}" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="info">
         <h2>${name}</h2>
-        <div class="meta">Уровень ${level} · Эйдолон ${rank}</div>
+        <div class="meta">Уровень ${av.level ?? '?'} · Эйдолон ${rank}</div>
       </div>
     </div>
   `;
 
-  // --- Световой конус ---
-  const lc = av.equipment || av.light_cone || null;
-  if (lc) {
-    const lcName = getLCName(lc);
-    const lcLevel = lc.level ?? '?';
-    const lcRank = lc.rank ?? 0;
-    const lcPromotion = lc.promotion ?? '?';
+  // Разбираем equipList (правильная структура Enka)
+  const equipList = av.equipList || [];
+  let lightCone = null;
+  const relics = [];
+
+  equipList.forEach(eq => {
+    if (eq.itemType === 'ITEM_WEAPON' || eq.weapon) {
+      lightCone = eq;
+    } else if (eq.itemType === 'ITEM_RELIQUARY' || eq.reliquary) {
+      relics.push(eq);
+    }
+  });
+
+  // Световой конус
+  if (lightCone) {
+    const flat = lightCone.flat || {};
+    const lcName = getLCNameFromFlat(flat);
+    const level = lightCone.weapon?.level ?? '?';
+    const rank = (lightCone.weapon?.affixMap?.['0'] ?? 0) + 1;
     html += `
       <div class="build-section">
         <h3>Световой конус</h3>
         <div class="stat-row">
           <span class="label">${lcName}</span>
-          <span class="value">Ур. ${lcLevel} · Ранг ${lcPromotion} · ${lcRank}★</span>
+          <span class="value">Ур. ${level} · ${rank}★</span>
         </div>
       </div>
     `;
   }
 
-  // --- Реликвии ---
-  const relics = av.relicList || av.relics || null;
-  if (relics && relics.length) {
-    html += `
-      <div class="build-section">
-        <h3>Реликвии и планарные украшения</h3>
-        <div class="relic-list">
-    `;
-
+  // Реликвии
+  if (relics.length) {
+    html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     relics.forEach(r => {
-      const slotId = r.slotId ?? r.slot_id ?? r.slot ?? 0;
-      const slot = getSlotName(slotId);
-      const setName = getRelicSetName(r);
-      const level = r.level ?? '?';
-
-      let mainStatText = '?';
-      const mainType = r.mainAffixData?.propertyType ?? r.main_stat?.propertyType ?? r.main_property_type;
-      const mainVal = r.mainAffixData?.value ?? r.main_stat?.value ?? r.main_property_value;
-      if (mainType !== undefined && mainVal !== undefined) {
-        mainStatText = `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}`;
-      } else if (r.main_stat?.name) {
-        mainStatText = `${r.main_stat.name}: ${r.main_stat.value}`;
-      }
-
+      const flat = r.flat || {};
+      const reliquary = r.reliquary || {};
+      const slot = getSlotName(reliquary.slotId ?? reliquary.slot_id ?? flat.equipType ?? 0);
+      const setName = getRelicSetNameFromFlat(flat);
+      const level = reliquary.level ?? '?';
+      const main = flat.reliquaryMainstat || {};
+      const mainType = main.mainPropId ?? main.propertyType;
+      const mainVal = main.statValue ?? main.value;
+      const mainStatText = mainType !== undefined ? `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}` : '?';
       html += `
         <div class="relic-item">
           <span class="slot">${slot}</span>
@@ -464,49 +393,31 @@ function renderDetail(av) {
         </div>
       `;
     });
-
     html += `</div></div>`;
   }
 
-  // --- Характеристики ---
+  // Характеристики
   let stats = av.stats || null;
-  if (!stats && av.detailInfo && Array.isArray(av.detailInfo.stats)) {
-    stats = av.detailInfo.stats;
-  }
+  if (!stats && av.detailInfo && Array.isArray(av.detailInfo.stats)) stats = av.detailInfo.stats;
   if (stats && stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     stats.forEach(s => {
       const type = s.statId ?? s.propertyType ?? s.id;
       const val = s.value ?? s.displayValue;
-      html += `
-        <div class="stat-row">
-          <span class="label">${getStatName(type)}</span>
-          <span class="value">${formatStatValue(type, val)}</span>
-        </div>
-      `;
+      html += `<div class="stat-row"><span class="label">${getStatName(type)}</span><span class="value">${formatStatValue(type, val)}</span></div>`;
     });
     html += `</div>`;
   }
 
-  // --- Пустое состояние ---
-  if (!lc && (!relics || !relics.length) && (!stats || !stats.length)) {
-    html += `
-      <div class="empty-state">
-        <div class="icon">📦</div>
-        <p>Детальные данные сборки недоступны для этого персонажа</p>
-      </div>
-    `;
+  if (!lightCone && !relics.length && (!stats || !stats.length)) {
+    html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны</p></div>`;
   }
 
   detailPanel.innerHTML = html;
 }
 
-// ================== СОБЫТИЯ ==================
 loadBtn.addEventListener('click', () => loadShowcase(uidInput.value));
-uidInput.addEventListener('keydown', e => {
-  if (e.key === 'Enter') loadShowcase(uidInput.value);
-});
-
+uidInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadShowcase(uidInput.value); });
 showStatus('Введите UID Honkai: Star Rail и нажмите «Загрузить»', 'info');
 </script>
 </body>
