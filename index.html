@@ -199,24 +199,20 @@ async function loadDictionaries() {
   RELIC_DATA = relics || {};
 }
 
-function getCharInfo(id) { return CHAR_DATA[String(id)] || null; }
-
 function getCharName(av) {
   const id = Number(av.avatarId ?? av.avatar_id ?? av.id ?? 0);
-  const info = getCharInfo(id);
+  const info = CHAR_DATA[String(id)];
   if (info && info.name) return info.name;
   if (av.name) return av.name;
   return `Персонаж #${id}`;
 }
-
 function getCharIcon(av) {
   const id = Number(av.avatarId ?? av.avatar_id ?? av.id ?? 0);
-  const info = getCharInfo(id);
+  const info = CHAR_DATA[String(id)];
   if (info && info.icon) return `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${info.icon}`;
   if (av.icon) return av.icon;
   return '';
 }
-
 function getLCName(itemId) {
   const info = LC_DATA[String(itemId)];
   return (info && info.name) || `Световой конус #${itemId}`;
@@ -254,6 +250,7 @@ async function loadShowcase(uid) {
     showStatus('Загрузка данных игрока с Enka.Network...', 'info');
     const data = await fetchViaProxy(`https://enka.network/api/hsr/uid/${uid}`);
 
+    // Берём персонажей из detailInfo.avatarDetailList (правильное место)
     let list = null;
     if (data.detailInfo && Array.isArray(data.detailInfo.avatarDetailList)) {
       list = data.detailInfo.avatarDetailList;
@@ -322,27 +319,14 @@ function renderDetail(av) {
     </div>
   `;
 
-  // --- Разбираем equipList (правильная структура Enka) ---
-  const equipList = av.equipList || [];
-  let lightCone = null;
-  const relics = [];
-
-  equipList.forEach(eq => {
-    if (eq.itemType === 'ITEM_WEAPON' || eq.weapon) {
-      lightCone = eq;
-    } else if (eq.itemType === 'ITEM_RELIQUARY' || eq.reliquary) {
-      relics.push(eq);
-    }
-  });
-
-  // --- Световой конус ---
-  if (lightCone) {
-    const flat = lightCone.flat || {};
-    const itemId = flat.itemId ?? lightCone.itemId ?? 0;
+  // --- Световой конус из equipment ---
+  const lc = av.equipment || av.light_cone || null;
+  if (lc) {
+    const itemId = lc.item_id ?? lc.itemId ?? lc.id ?? 0;
     const lcName = getLCName(itemId);
     const lcIcon = getLCIcon(itemId);
-    const level = lightCone.weapon?.level ?? '?';
-    const rank = lightCone.weapon?.rank ?? ((lightCone.weapon?.affixMap?.['0'] ?? 0) + 1);
+    const level = lc.level ?? '?';
+    const lcRank = lc.rank ?? 0;
 
     html += `
       <div class="build-section">
@@ -352,40 +336,38 @@ function renderDetail(av) {
             ${lcIcon ? `<img src="${lcIcon}" style="width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">` : ''}
             ${lcName}
           </span>
-          <span class="main-stat">Ур. ${level} · ${rank}★</span>
+          <span class="main-stat">Ур. ${level} · ${lcRank}★</span>
         </div>
       </div>
     `;
   }
 
-  // --- Реликвии ---
-  if (relics.length) {
+  // --- Реликвии из relicList ---
+  const relics = av.relicList || av.relics || null;
+  if (relics && relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     relics.forEach(r => {
-      const flat = r.flat || {};
-      const reliquary = r.reliquary || {};
-      const slotId = flat.equipType ?? reliquary.slotId ?? 0;
+      const slotId = r.slot_id ?? r.slotId ?? r.slot ?? 0;
       const slot = getSlotName(slotId);
-      const setId = flat.setId ?? reliquary.setId ?? 0;
+      const setId = r.set_id ?? r.setId ?? 0;
       const setName = getRelicSetName(setId);
-      const itemId = flat.itemId ?? r.itemId ?? 0;
+      const itemId = r.item_id ?? r.itemId ?? 0;
       const relicName = getRelicName(itemId);
-      const level = reliquary.level ?? '?';
+      const level = r.level ?? '?';
 
       // Основной стат
-      const main = flat.reliquaryMainstat || {};
-      const mainType = main.mainPropId ?? main.propertyType ?? 0;
-      const mainVal = main.statValue ?? main.value ?? 0;
+      const mainType = r.main_property_type ?? r.mainAffixData?.propertyType ?? 0;
+      const mainVal = r.main_property_value ?? r.mainAffixData?.value ?? 0;
       const mainStatText = mainType ? `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}` : '?';
 
       // Субстаты
-      const subStats = flat.reliquarySubstats || [];
+      const subStats = r.sub_affix_list || r.subAffixList || [];
       let subHtml = '';
       if (subStats.length) {
         subHtml = '<div class="sub-stats">';
         subStats.forEach(sub => {
-          const t = sub.propertyType ?? sub.mainPropId ?? 0;
-          const v = sub.value ?? sub.statValue ?? 0;
+          const t = sub.property_type ?? sub.propertyType ?? 0;
+          const v = sub.value ?? 0;
           subHtml += `<span class="sub-stat-chip">${getStatName(t)} +${formatStatValue(t, v)}</span>`;
         });
         subHtml += '</div>';
@@ -404,18 +386,18 @@ function renderDetail(av) {
   }
 
   // --- Характеристики персонажа ---
-  const stats = av.stats || (av.detailInfo && av.detailInfo.stats) || null;
+  const stats = av.stats || null;
   if (stats && stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     stats.forEach(s => {
-      const type = s.statId ?? s.propertyType ?? s.id;
+      const type = s.stat_id ?? s.statId ?? s.property_type ?? s.id;
       const val = s.value ?? s.displayValue;
       html += `<div class="stat-row"><span class="label">${getStatName(type)}</span><span class="value">${formatStatValue(type, val)}</span></div>`;
     });
     html += `</div>`;
   }
 
-  if (!lightCone && !relics.length && (!stats || !stats.length)) {
+  if (!lc && (!relics || !relics.length) && (!stats || !stats.length)) {
     html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны для этого персонажа</p></div>`;
   }
 
