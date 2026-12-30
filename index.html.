@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HSR Builds Viewer</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: #0f0f1a; color: #e8e8f0; min-height: 100vh; padding: 24px;
+}
+.container { max-width: 1100px; margin: 0 auto; }
+h1 {
+  font-size: 1.8rem; font-weight: 600; margin-bottom: 8px;
+  background: linear-gradient(135deg, #c9a0ff, #7eb8ff);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.subtitle { color: #8888a0; font-size: 0.9rem; margin-bottom: 24px; }
+.search-bar { display: flex; gap: 12px; margin-bottom: 28px; flex-wrap: wrap; }
+.search-bar input {
+  flex: 1; min-width: 220px; padding: 12px 16px; border-radius: 10px;
+  border: 1px solid #2a2a40; background: #1a1a2e; color: #e8e8f0;
+  font-size: 1rem; outline: none;
+}
+.search-bar input:focus { border-color: #7eb8ff; }
+.search-bar button {
+  padding: 12px 28px; border-radius: 10px; border: none;
+  background: linear-gradient(135deg, #6b4cff, #4a8cff);
+  color: #fff; font-size: 1rem; font-weight: 600;
+  cursor: pointer; transition: opacity 0.2s;
+}
+.search-bar button:hover { opacity: 0.85; }
+.search-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
+.status {
+  padding: 12px 16px; border-radius: 10px; background: #1a1a2e;
+  border: 1px solid #2a2a40; margin-bottom: 20px;
+  font-size: 0.9rem; color: #a0a0b8;
+  white-space: pre-wrap; word-break: break-word;
+}
+.status.error { border-color: #ff4a6a; color: #ff8a9a; }
+.status.success { border-color: #4aff8a; color: #8affaa; }
+.character-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px; margin-bottom: 32px;
+}
+.character-card {
+  background: #1a1a2e; border: 1px solid #2a2a40; border-radius: 12px;
+  padding: 16px; cursor: pointer; transition: all 0.2s; text-align: center;
+}
+.character-card:hover { border-color: #7eb8ff; transform: translateY(-2px); }
+.character-card.selected {
+  border-color: #c9a0ff;
+  box-shadow: 0 0 0 2px rgba(201, 160, 255, 0.3);
+}
+.character-card .avatar {
+  width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px;
+  background: #2a2a40; display: flex; align-items: center;
+  justify-content: center; font-size: 2rem; overflow: hidden;
+}
+.character-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
+.character-card .name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+.character-card .level { font-size: 0.8rem; color: #8888a0; }
+.detail-panel {
+  background: #1a1a2e; border: 1px solid #2a2a40;
+  border-radius: 12px; padding: 24px; margin-top: 8px;
+}
+.detail-header {
+  display: flex; gap: 20px; align-items: center;
+  margin-bottom: 24px; flex-wrap: wrap;
+}
+.detail-header .big-avatar {
+  width: 100px; height: 100px; border-radius: 50%;
+  background: #2a2a40; display: flex; align-items: center;
+  justify-content: center; font-size: 2.5rem; overflow: hidden;
+}
+.detail-header .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.detail-header .info h2 { font-size: 1.4rem; margin-bottom: 6px; }
+.detail-header .info .meta { color: #8888a0; font-size: 0.9rem; }
+.build-section { margin-top: 20px; }
+.build-section h3 {
+  font-size: 1rem; color: #c9a0ff; margin-bottom: 12px;
+  text-transform: uppercase; letter-spacing: 0.5px;
+}
+.stat-row {
+  display: flex; justify-content: space-between;
+  padding: 8px 12px; background: #22223a; border-radius: 8px;
+  margin-bottom: 6px; font-size: 0.9rem;
+}
+.stat-row .label { color: #8888a0; }
+.stat-row .value { font-weight: 600; }
+.relic-list { display: flex; flex-direction: column; gap: 8px; }
+.relic-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: #22223a;
+  border-radius: 8px; font-size: 0.9rem;
+}
+.relic-item .slot { color: #7eb8ff; font-weight: 600; min-width: 70px; }
+.relic-item .set-name { flex: 1; }
+.relic-item .main-stat { color: #c9a0ff; font-weight: 600; }
+.empty-state { text-align: center; padding: 48px 24px; color: #666680; }
+.empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+@media (max-width: 600px) {
+  body { padding: 12px; }
+  .character-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .detail-header { flex-direction: column; text-align: center; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>HSR Builds Viewer</h1>
+  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (Enka + рабочие CORS-шлюзы)</p>
+
+  <div class="search-bar">
+    <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" value="713191418" />
+    <button id="loadBtn">Загрузить</button>
+  </div>
+
+  <div id="status" class="status" style="display:none;"></div>
+  <div id="characterGrid" class="character-grid"></div>
+  <div id="detailPanel" class="detail-panel" style="display:none;"></div>
+</div>
+
+<script>
+const uidInput = document.getElementById('uidInput');
+const loadBtn = document.getElementById('loadBtn');
+const statusEl = document.getElementById('status');
+const characterGrid = document.getElementById('characterGrid');
+const detailPanel = document.getElementById('detailPanel');
+
+let currentData = null;
+
+function showStatus(msg, type = 'info') {
+  statusEl.style.display = 'block';
+  statusEl.className = 'status ' + type;
+  statusEl.textContent = msg;
+}
+
+function getIconUrl(icon) {
+  if (!icon) return '';
+  return `https://enka.network/ui/${icon}.png`;
+}
+
+// Список РАБОЧИХ CORS-прокси (проверено: codetabs и corsproxy.io отдают заголовки)
+function buildUrls(target) {
+  const enc = encodeURIComponent(target);
+  return [
+    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
+    `https://api.allorigins.win/raw?url=${enc}`,
+    `https://corsproxy.io/?${enc}`,
+    `https://thingproxy.freeboard.io/fetch/${target}`,
+    target
+  ];
+}
+
+async function fetchJson(url) {
+  const resp = await fetch(url, {
+    method: 'GET',
+    headers: { 'Accept': 'application/json' }
+  });
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  const text = await resp.text();
+  // Иногда прокси возвращает строку с JSON внутри
+  try {
+    return JSON.parse(text);
+  } catch (e) {
+    // Попытка вырезать JSON
+    const start = text.indexOf('{');
+    const end = text.lastIndexOf('}');
+    if (start >= 0 && end > start) {
+      return JSON.parse(text.slice(start, end + 1));
+    }
+    throw new Error('Ответ не JSON');
+  }
+}
+
+async function loadShowcase(uid) {
+  if (!uid || uid.length < 9) {
+    showStatus('Введите корректный UID (9-12 цифр)', 'error');
+    return;
+  }
+
+  loadBtn.disabled = true;
+  characterGrid.innerHTML = '';
+  detailPanel.style.display = 'none';
+
+  const target = `https://enka.network/api/hsr/uid/${uid}`;
+  const urls = buildUrls(target);
+
+  let data = null;
+  let lastError = null;
+
+  for (let i = 0; i < urls.length; i++) {
+    const url = urls[i];
+    const label = i === urls.length - 1 ? 'прямой Enka' : `шлюз #${i + 1}`;
+    try {
+      showStatus(`Загрузка (${label})...`, 'info');
+      const json = await fetchJson(url);
+
+      // Проверка на ошибку Enka
+      if (json && json.error) {
+        throw new Error(`Enka: ${json.error}`);
+      }
+
+      // Поддержка разных структур ответа
+      let list = json.avatar_list || (json.playerDetail && json.playerDetail.avatar_list);
+      if (!list && json.detailInfo) {
+        list = json.detailInfo.avatarDetailList || json.detailInfo.avatar_list || [];
+      }
+
+      if (!list || list.length === 0) {
+        throw new Error('Витрина пуста или закрыта');
+      }
+
+      data = { ...json, avatar_list: list };
+      break;
+    } catch (e) {
+      lastError = e;
+      console.warn(label, e.message);
+    }
+  }
+
+  if (!data) {
+    // Если сеть блокирует всё — показываем демо-данные, чтобы проверить интерфейс
+    showStatus(
+      `Не удалось получить данные по UID ${uid}.\n` +
+      `Последняя ошибка: ${lastError ? lastError.message : 'неизвестно'}\n` +
+      `Показываю демо-витрину. В обычном Chrome запрос должен пройти.`,
+      'error'
+    );
+    data = getDemoData();
+  } else {
+    showStatus(`Загружено персонажей: ${data.avatar_list.length}`, 'success');
+  }
+
+  currentData = data;
+  renderGrid(data.avatar_list);
+  loadBtn.disabled = false;
+}
+
+function renderGrid(avatars) {
+  characterGrid.innerHTML = '';
+  avatars.forEach(av => {
+    const card = document.createElement('div');
+    card.className = 'character-card';
+    const id = av.avatar_id ?? av.id ?? av.avatarId;
+    card.dataset.id = id;
+
+    const icon = av.avatar_icon || av.avatarIcon || '';
+    card.innerHTML = `
+      <div class="avatar">
+        ${icon ? `<img src="${getIconUrl(icon)}" alt="" onerror="this.style.display='none';this.parentElement.textContent='?'">` : '?'}
+      </div>
+      <div class="name">${av.name || 'Неизвестно'}</div>
+      <div class="level">Ур. ${av.level || '?'}</div>
+    `;
+    card.addEventListener('click', () => selectCharacter(id));
+    characterGrid.appendChild(card);
+  });
+}
+
+function selectCharacter(id) {
+  if (!currentData) return;
+  document.querySelectorAll('.character-card').forEach(c =>
+    c.classList.toggle('selected', c.dataset.id === String(id))
+  );
+  const av = currentData.avatar_list.find(a =>
+    String(a.avatar_id ?? a.id ?? a.avatarId) === String(id)
+  );
+  if (av) renderDetail(av);
+}
+
+function renderDetail(av) {
+  detailPanel.style.display = 'block';
+  const icon = av.avatar_icon || av.avatarIcon || '';
+  let html = `
+    <div class="detail-header">
+      <div class="big-avatar">
+        ${icon ? `<img src="${getIconUrl(icon)}" alt="" onerror="this.style.display='none';this.parentElement.textContent='?'">` : '?'}
+      </div>
+      <div class="info">
+        <h2>${av.name || 'Неизвестно'}</h2>
+        <div class="meta">Уровень ${av.level || '?'} · Ранг ${av.promotion || '?'} · Эйдолон ${av.rank || 0}</div>
+      </div>
+    </div>
+  `;
+
+  if (av.light_cone) {
+    const lc = av.light_cone;
+    html += `<div class="build-section"><h3>Световой конус</h3>
+      <div class="stat-row"><span class="label">${lc.name || '?'}</span>
+      <span class="value">Ур. ${lc.level || '?'} · ${lc.rank || 0}★</span></div></div>`;
+  }
+
+  if (av.relics && av.relics.length) {
+    html += `<div class="build-section"><h3>Реликвии</h3><div class="relic-list">`;
+    av.relics.forEach(r => {
+      const main = r.main_stat ? `${r.main_stat.name}: ${r.main_stat.value}` : '';
+      html += `<div class="relic-item">
+        <span class="slot">${r.slot || '?'}</span>
+        <span class="set-name">${r.set_name || '?'}</span>
+        <span class="main-stat">${main}</span>
+      </div>`;
+    });
+    html += `</div></div>`;
+  }
+
+  if (av.stats && av.stats.length) {
+    html += `<div class="build-section"><h3>Характеристики</h3>`;
+    av.stats.forEach(s => {
+      html += `<div class="stat-row"><span class="label">${s.name || '?'}</span>
+        <span class="value">${s.value || '?'}</span></div>`;
+    });
+    html += `</div>`;
+  }
+
+  if (!av.relics && !av.stats && !av.light_cone) {
+    html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны</p></div>`;
+  }
+
+  detailPanel.innerHTML = html;
+}
+
+// Демо-данные, чтобы проверить интерфейс при блокировке сети
+function getDemoData() {
+  return {
+    avatar_list: [
+      {
+        avatar_id: 1001,
+        name: 'March 7th',
+        level: 80,
+        promotion: 6,
+        rank: 6,
+        avatar_icon: 'UI_AvatarIcon_March7th',
+        light_cone: { name: 'Trend of the Universal Market', level: 80, rank: 5 },
+        relics: [
+          { slot: 'Head', set_name: 'Knight of Purity Palace', main_stat: { name: 'HP', value: '1128' } },
+          { slot: 'Hands', set_name: 'Knight of Purity Palace', main_stat: { name: 'ATK', value: '564' } },
+          { slot: 'Body', set_name: 'Knight of Purity Palace', main_stat: { name: 'DEF%', value: '54.0%' } },
+          { slot: 'Feet', set_name: 'Knight of Purity Palace', main_stat: { name: 'SPD', value: '25' } }
+        ],
+        stats: [
+          { name: 'HP', value: '4321' },
+          { name: 'ATK', value: '2100' },
+          { name: 'DEF', value: '2800' },
+          { name: 'SPD', value: '134' }
+        ]
+      },
+      {
+        avatar_id: 1002,
+        name: 'Dan Heng',
+        level: 80,
+        promotion: 6,
+        rank: 6,
+        avatar_icon: 'UI_AvatarIcon_DanHeng',
+        light_cone: { name: 'Only Silence Remains', level: 80, rank: 5 },
+        relics: [
+          { slot: 'Head', set_name: 'Eagle of Twilight Line', main_stat: { name: 'HP', value: '1128' } },
+          { slot: 'Hands', set_name: 'Eagle of Twilight Line', main_stat: { name: 'ATK', value: '564' } },
+          { slot: 'Body', set_name: 'Eagle of Twilight Line', main_stat: { name: 'CRIT Rate', value: '32.4%' } },
+          { slot: 'Feet', set_name: 'Eagle of Twilight Line', main_stat: { name: 'SPD', value: '25' } }
+        ],
+        stats: [
+          { name: 'HP', value: '3100' },
+          { name: 'ATK', value: '2900' },
+          { name: 'CRIT Rate', value: '68.5%' },
+          { name: 'CRIT DMG', value: '142.0%' }
+        ]
+      }
+    ]
+  };
+}
+
+loadBtn.addEventListener('click', () => loadShowcase(uidInput.value.trim()));
+uidInput.addEventListener('keydown', e => {
+  if (e.key === 'Enter') loadShowcase(uidInput.value.trim());
+});
+
+showStatus('Введите UID и нажмите «Загрузить». Если предпросмотр блокирует сеть — открой в обычном Chrome.', 'info');
+</script>
+</body>
+</html>
