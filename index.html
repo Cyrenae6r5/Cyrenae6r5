@@ -121,6 +121,37 @@ h1 {
 </div>
 
 <script>
+// Словарь имён персонажей по ID
+const CHAR_NAMES = {
+  1001: 'Март 7', 1002: 'Дань Хэн', 1003: 'Химеко', 1004: 'Вельт',
+  1005: 'Кафка', 1006: 'Блэйд', 1008: 'Аргенти', 1009: 'Аста',
+  1013: 'Херта', 1014: 'Джэд', 1101: 'Броня', 1102: 'Зеле',
+  1103: 'Сэмпо', 1104: 'Наташа', 1105: 'Клара', 1106: 'Сушан',
+  1107: 'Хук', 1110: 'Линь Сюэ', 1111: 'Лоча', 1112: 'Топаз',
+  1201: 'Цинцюэ', 1202: 'Тинъюн', 1203: 'Юй Кун', 1204: 'Фу Сюань',
+  1205: 'Байлу', 1206: 'Цзин Юань', 1207: 'Яньцин', 1208: 'Вельт',
+  1211: 'Ботан', 1212: 'Галлахер', 1213: 'Миша', 1214: 'Ханя',
+  1215: 'Спаркл', 1217: 'Блэйд', 1301: 'Арчер', 1302: 'Кастор',
+  1303: 'Трибби', 1304: 'Химера', 1305: 'Феixiao', 1306: 'Цзяоцю',
+  1307: 'Моца', 1308: 'Аглая', 1309: 'Трибби', 1310: 'Кастор',
+  1311: 'Анакса', 1312: 'Гиацин', 1313: 'Цифер', 1314: 'Полина',
+  1315: 'Пирс', 1316: 'Эван', 1317: 'Сяо', 1318: 'Кай', 1319: 'Реми',
+  1401: 'Цзинлю', 1402: 'Аргенти', 1403: 'Моца', 1404: 'Аглая',
+  1405: 'Трибби', 1406: 'Кастор', 1407: 'Анакса', 1408: 'Гиацин',
+  1409: 'Цифер', 1410: 'Полина', 1411: 'Пирс', 1412: 'Эван',
+  1413: 'Сяо', 1414: 'Кай', 1415: 'Реми', 1416: 'Трибби',
+  1501: 'Фу Сюань', 1502: 'Кастор', 1503: 'Трибби', 1504: 'Анакса',
+  1505: 'Гиацин', 1506: 'Цифер', 1507: 'Полина', 1508: 'Пирс',
+  1509: 'Эван', 1510: 'Сяо', 1511: 'Кай', 1512: 'Реми',
+  1513: 'Март 7', 1514: 'Дань Хэн', 1515: 'Химеко', 1516: 'Вельт'
+};
+
+const STAT_NAMES = {
+  1: 'HP', 2: 'ATK', 3: 'DEF', 4: 'HP%', 5: 'ATK%', 6: 'DEF%',
+  7: 'SPD', 8: 'CRIT Rate', 9: 'CRIT DMG', 10: 'Break Effect',
+  11: 'Energy Regen', 12: 'Effect Hit Rate', 13: 'Effect RES'
+};
+
 let currentData = null;
 
 const uidInput = document.getElementById('uidInput');
@@ -136,11 +167,16 @@ function showStatus(msg, type = 'info') {
 }
 
 function getCharName(av) {
-  return av.name || `Персонаж #${av.avatarId || av.avatar_id || '?'}`;
+  const id = av.avatarId ?? av.avatar_id ?? av.id ?? 0;
+  return av.name || CHAR_NAMES[id] || `Персонаж #${id}`;
 }
 
 function getInitial(name) {
   return (name || '?').trim().charAt(0).toUpperCase();
+}
+
+function getStatName(statId) {
+  return STAT_NAMES[statId] || `Стат #${statId}`;
 }
 
 async function loadShowcase(uid) {
@@ -157,7 +193,6 @@ async function loadShowcase(uid) {
     if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
     const data = await resp.json();
 
-    // Извлекаем список персонажей из разных возможных мест
     let list = data.avatar_list;
     if (!list && data.detailInfo) list = data.detailInfo.avatarDetailList || data.detailInfo.avatar_list;
     if (!list) throw new Error('Персонажи не найдены');
@@ -203,12 +238,6 @@ function selectCharacter(id) {
   if (av) renderDetail(av);
 }
 
-function getStatValue(av, statId) {
-  if (!av.stats) return null;
-  const s = av.stats.find(x => x.statId === statId || x.id === statId);
-  return s ? s.value : null;
-}
-
 function renderDetail(av) {
   detailPanel.style.display = 'block';
   const name = getCharName(av);
@@ -222,7 +251,7 @@ function renderDetail(av) {
     </div>
   `;
 
-  // Световой конус — в Enka это поле equipment или light_cone
+  // Световой конус
   const lc = av.equipment || av.light_cone;
   if (lc) {
     html += `<div class="build-section"><h3>Световой конус</h3>
@@ -230,7 +259,7 @@ function renderDetail(av) {
       <span class="value">Ур. ${lc.level || '?'} · ${lc.rank || 0}★</span></div></div>`;
   }
 
-  // Реликвии — поле relicList или relics
+  // Реликвии
   const relics = av.relicList || av.relics;
   if (relics && relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
@@ -245,18 +274,18 @@ function renderDetail(av) {
     html += `</div></div>`;
   }
 
-  // Характеристики — stats
+  // Характеристики
   if (av.stats && av.stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     av.stats.forEach(s => {
-      html += `<div class="stat-row"><span class="label">${s.statId || s.name || '?'}</span>
+      html += `<div class="stat-row"><span class="label">${getStatName(s.statId || s.id)}</span>
         <span class="value">${s.value || s.displayValue || '?'}</span></div>`;
     });
     html += `</div>`;
   }
 
   if (!lc && !relics && !av.stats) {
-    html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны для этого персонажа</p></div>`;
+    html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны</p></div>`;
   }
 
   detailPanel.innerHTML = html;
