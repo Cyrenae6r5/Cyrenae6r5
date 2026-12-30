@@ -321,11 +321,12 @@ function renderDetail(av) {
   // --- Световой конус ---
   const lc = av.equipment || null;
   if (lc) {
-    const itemId = lc.item_id ?? lc.itemId ?? lc.id ?? 0;
+    const flat = lc.flat || {};
+    const itemId = flat.itemId ?? lc.item_id ?? lc.itemId ?? lc.id ?? 0;
     const lcName = getLCName(itemId);
     const lcIcon = getLCIcon(itemId);
-    const level = lc.level ?? '?';
-    const lcRank = (lc.rank ?? 0) + 1;
+    const level = lc.weapon?.level ?? lc.level ?? '?';
+    const lcRank = ((lc.weapon?.rank ?? lc.rank ?? 0) + 1);
 
     html += `
       <div class="build-section">
@@ -346,25 +347,32 @@ function renderDetail(av) {
   if (relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     relics.forEach(r => {
-      const slotId = r.slot_id ?? r.slotId ?? r.slot ?? 0;
-      const slot = getSlotName(slotId);
-      const setId = r.set_id ?? r.setId ?? 0;
-      const setName = getRelicSetName(setId);
-      const itemId = r.item_id ?? r.itemId ?? 0;
-      const relicName = getRelicName(itemId);
-      const level = r.level ?? '?';
+      const flat = r.flat || {};
+      const reliquary = r.reliquary || {};
 
-      const mainType = r.main_property_type ?? r.mainAffixData?.propertyType ?? 0;
-      const mainVal = r.main_property_value ?? r.mainAffixData?.value ?? 0;
+      const slotId = flat.equipType ?? reliquary.slotId ?? r.slot_id ?? r.slotId ?? r.slot ?? 0;
+      const slot = getSlotName(slotId);
+
+      const setId = flat.setId ?? reliquary.setId ?? r.set_id ?? r.setId ?? 0;
+      const setName = getRelicSetName(setId);
+
+      const itemId = flat.itemId ?? r.item_id ?? r.itemId ?? 0;
+      const relicName = getRelicName(itemId);
+
+      const level = reliquary.level ?? r.level ?? '?';
+
+      const main = flat.reliquaryMainstat || {};
+      const mainType = main.mainPropId ?? main.propertyType ?? r.main_property_type ?? 0;
+      const mainVal = main.statValue ?? main.value ?? r.main_property_value ?? 0;
       const mainStatText = mainType ? `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}` : '?';
 
-      const subStats = r.sub_affix_list || r.subAffixList || [];
+      const subStats = flat.reliquarySubstats || r.sub_affix_list || r.subAffixList || [];
       let subHtml = '';
       if (subStats.length) {
         subHtml = '<div class="sub-stats">';
         subStats.forEach(sub => {
-          const t = sub.property_type ?? sub.propertyType ?? 0;
-          const v = sub.value ?? 0;
+          const t = sub.propertyType ?? sub.property_type ?? sub.mainPropId ?? 0;
+          const v = sub.value ?? sub.statValue ?? 0;
           subHtml += `<span class="sub-stat-chip">${getStatName(t)} +${formatStatValue(t, v)}</span>`;
         });
         subHtml += '</div>';
@@ -387,7 +395,7 @@ function renderDetail(av) {
   if (stats && stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     stats.forEach(s => {
-      const type = s.stat_id ?? s.statId ?? s.property_type ?? s.id;
+      const type = s.stat_id ?? s.statId ?? s.property_type ?? s.propertyType ?? s.id;
       const val = s.value ?? s.displayValue;
       html += `<div class="stat-row"><span class="label">${getStatName(type)}</span><span class="value">${formatStatValue(type, val)}</span></div>`;
     });
