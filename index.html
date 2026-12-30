@@ -263,13 +263,13 @@ function renderGrid(avatars) {
   });
 }
 
-function selectCharacter(id) {
-  if (!currentData) return;
-  document.querySelectorAll('.character-card').forEach(c =>
-    c.classList.toggle('selected', c.dataset.id === String(id))
-  );
-  const av = currentData.avatar_list.find(a => String(a.avatar_id ?? a.id ?? a.avatarId) === String(id));
-  if (av) renderDetail(av);
+function buildUrls(target) {
+  const enc = encodeURIComponent(target);
+  return [
+    `/.netlify/functions/proxy?url=${enc}`,
+    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
+    target
+  ];
 }
 
 function renderDetail(av) {
