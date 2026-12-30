@@ -56,7 +56,7 @@ h1 {
 .character-card .avatar {
   width: 80px; height: 80px; border-radius: 50%; margin: 0 auto 10px;
   background: #2a2a40; display: flex; align-items: center;
-  justify-content: center; font-size: 2rem; overflow: hidden;
+  justify-content: center; font-size: 1.6rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
 }
 .character-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .character-card .name { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
@@ -72,7 +72,7 @@ h1 {
 .detail-header .big-avatar {
   width: 100px; height: 100px; border-radius: 50%;
   background: #2a2a40; display: flex; align-items: center;
-  justify-content: center; font-size: 2.5rem; overflow: hidden;
+  justify-content: center; font-size: 2.2rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
 }
 .detail-header .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .detail-header .info h2 { font-size: 1.4rem; margin-bottom: 6px; }
@@ -110,7 +110,7 @@ h1 {
 <body>
 <div class="container">
   <h1>HSR Builds Viewer</h1>
-  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (Enka + CORS-шлюзы)</p>
+  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (Enka + справочник HSRMaps)</p>
   <div class="search-bar">
     <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" value="713191418" />
     <button id="loadBtn">Загрузить</button>
@@ -121,45 +121,67 @@ h1 {
 </div>
 
 <script>
-// ===== Справочник имён персонажей HSR по ID =====
-const CHAR_NAMES = {
-  1001: 'Март 7', 1002: 'Дань Хэн', 1003: 'Химеко', 1004: 'Вельт',
-  1005: 'Кафка', 1006: 'Блэйд', 1008: 'Аргенти', 1009: 'Аста',
-  1013: 'Херта', 1014: 'Джэд', 1101: 'Броня', 1102: 'Зеле',
-  1103: 'Сэмпо', 1104: 'Наташа', 1105: 'Клара', 1106: 'Сушан',
-  1107: 'Хук', 1110: 'Линь Сюэ', 1111: 'Лоча', 1112: 'Топаз',
-  1201: 'Цинцюэ', 1202: 'Тинъюн', 1203: 'Юй Кун', 1204: 'Фу Сюань',
-  1205: 'Байлу', 1206: 'Цзин Юань', 1207: 'Яньцин', 1208: 'Вельт',
-  1211: 'Ботан', 1212: 'Галлахер', 1213: 'Миша', 1214: 'Ханя',
-  1215: 'Спаркл', 1217: 'Блэйд', 1301: 'Арчер', 1302: 'Кастор',
-  1303: 'Трибби', 1304: 'Химера', 1305: 'Феixiao', 1306: 'Цзяоцю',
-  1307: 'Моца', 1308: 'Аглая', 1309: 'Трибби', 1310: 'Кастор',
-  1311: 'Анакса', 1312: 'Гиацин', 1313: 'Цифер', 1314: 'Полина',
-  1315: 'Пирс', 1316: 'Эван', 1317: 'Сяо', 1318: 'Кай', 1319: 'Реми'
-};
-
-function getCharName(av) {
-  const id = Number(av.avatar_id ?? av.id ?? av.avatarId ?? 0);
-  return av.name || CHAR_NAMES[id] || `Персонаж #${id || '?'}`;
-}
-
-function getIconUrl(icon) {
-  if (!icon) return '';
-  if (icon.startsWith('http')) return icon;
-  return `https://enka.network/ui/${icon}.png`;
-}
+const HSRMAPS_BASE = 'https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en';
+let characterData = null;
+let currentData = null;
 
 const uidInput = document.getElementById('uidInput');
 const loadBtn = document.getElementById('loadBtn');
 const statusEl = document.getElementById('status');
 const characterGrid = document.getElementById('characterGrid');
 const detailPanel = document.getElementById('detailPanel');
-let currentData = null;
 
 function showStatus(msg, type = 'info') {
   statusEl.style.display = 'block';
   statusEl.className = 'status ' + type;
   statusEl.textContent = msg;
+}
+
+function getCharInfo(id) {
+  if (!characterData) return null;
+  return characterData[String(id)] || null;
+}
+
+function getCharName(av) {
+  const id = av.avatar_id ?? av.id ?? av.avatarId ?? 0;
+  const info = getCharInfo(id);
+  if (info && info.name) return info.name;
+  if (av.name) return av.name;
+  return `Персонаж #${id}`;
+}
+
+function getIconUrl(av) {
+  const id = av.avatar_id ?? av.id ?? av.avatarId ?? 0;
+  const info = getCharInfo(id);
+  if (info && info.icon) {
+    if (info.icon.startsWith('http')) return info.icon;
+    return `https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en/${info.icon}`;
+  }
+  const icon = av.avatar_icon || av.avatarIcon || av.icon || '';
+  if (icon) {
+    if (icon.startsWith('http')) return icon;
+    return `https://enka.network/ui/${icon}.png`;
+  }
+  return '';
+}
+
+function getInitial(name) {
+  return (name || '?').trim().charAt(0).toUpperCase();
+}
+
+async function loadCharacterData() {
+  if (characterData) return characterData;
+  try {
+    showStatus('Загрузка справочника персонажей...', 'info');
+    const resp = await fetch(`${HSRMAPS_BASE}/avatar.json`);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    characterData = await resp.json();
+    return characterData;
+  } catch (e) {
+    console.warn('Не удалось загрузить справочник:', e);
+    characterData = {};
+    return characterData;
+  }
 }
 
 function buildUrls(target) {
@@ -188,13 +210,16 @@ async function loadShowcase(uid) {
   loadBtn.disabled = true;
   characterGrid.innerHTML = '';
   detailPanel.style.display = 'none';
+
+  await loadCharacterData();
+
   const target = `https://enka.network/api/hsr/uid/${uid}`;
   const urls = buildUrls(target);
   let data = null, lastError = null;
 
   for (let i = 0; i < urls.length; i++) {
     try {
-      showStatus(`Загрузка (шлюз #${i + 1})...`, 'info');
+      showStatus(`Загрузка данных (шлюз #${i + 1})...`, 'info');
       const json = await fetchJson(urls[i]);
       if (json.error) throw new Error(json.error);
       let list = json.avatar_list || (json.playerDetail && json.playerDetail.avatar_list);
@@ -224,13 +249,13 @@ function renderGrid(avatars) {
     const id = av.avatar_id ?? av.id ?? av.avatarId;
     card.dataset.id = id;
 
-    const icon = av.avatar_icon || av.avatarIcon || '';
-    const iconUrl = getIconUrl(icon);
+    const name = getCharName(av);
+    const iconUrl = getIconUrl(av);
     card.innerHTML = `
       <div class="avatar">
-        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='?'">` : '?'}
+        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
-      <div class="name">${getCharName(av)}</div>
+      <div class="name">${name}</div>
       <div class="level">Ур. ${av.level || '?'}</div>
     `;
     card.addEventListener('click', () => selectCharacter(id));
@@ -249,15 +274,15 @@ function selectCharacter(id) {
 
 function renderDetail(av) {
   detailPanel.style.display = 'block';
-  const icon = av.avatar_icon || av.avatarIcon || '';
-  const iconUrl = getIconUrl(icon);
+  const name = getCharName(av);
+  const iconUrl = getIconUrl(av);
   let html = `
     <div class="detail-header">
       <div class="big-avatar">
-        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='?'">` : '?'}
+        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="info">
-        <h2>${getCharName(av)}</h2>
+        <h2>${name}</h2>
         <div class="meta">Уровень ${av.level || '?'} · Ранг ${av.promotion || '?'} · Эйдолон ${av.rank || 0}</div>
       </div>
     </div>
