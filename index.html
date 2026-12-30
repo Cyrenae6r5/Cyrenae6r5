@@ -110,9 +110,9 @@ h1 {
 <body>
 <div class="container">
   <h1>HSR Builds Viewer</h1>
-  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (Enka + справочник HSRMaps)</p>
+  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (любой UID, Enka + справочник)</p>
   <div class="search-bar">
-    <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" value="713191418" />
+    <input type="text" id="uidInput" placeholder="Введите любой UID (например, 713191418)" maxlength="12" />
     <button id="loadBtn">Загрузить</button>
   </div>
   <div id="status" class="status" style="display:none;"></div>
@@ -155,7 +155,7 @@ function getIconUrl(av) {
   const info = getCharInfo(id);
   if (info && info.icon) {
     if (info.icon.startsWith('http')) return info.icon;
-    return `https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en/${info.icon}`;
+    return `${HSRMAPS_BASE}/${info.icon}`;
   }
   const icon = av.avatar_icon || av.avatarIcon || av.icon || '';
   if (icon) {
@@ -206,7 +206,7 @@ async function fetchJson(url) {
 }
 
 async function loadShowcase(uid) {
-  if (!uid || uid.length < 9) { showStatus('Введите корректный UID', 'error'); return; }
+  if (!uid || uid.length < 9) { showStatus('Введите корректный UID (9–12 цифр)', 'error'); return; }
   loadBtn.disabled = true;
   characterGrid.innerHTML = '';
   detailPanel.style.display = 'none';
@@ -225,7 +225,7 @@ async function loadShowcase(uid) {
       let list = json.avatar_list || (json.playerDetail && json.playerDetail.avatar_list);
       if (!list && json.detailInfo) list = json.detailInfo.avatarDetailList || [];
       if (list && list.length) { data = { ...json, avatar_list: list }; break; }
-      throw new Error('Пусто');
+      throw new Error('Витрина пуста или закрыта');
     } catch (e) { lastError = e; }
   }
 
@@ -237,7 +237,7 @@ async function loadShowcase(uid) {
 
   currentData = data;
   renderGrid(data.avatar_list);
-  showStatus(`Загружено персонажей: ${data.avatar_list.length}`, 'success');
+  showStatus(`Загружено персонажей: ${data.avatar_list.length}. Нажми на карточку, чтобы увидеть сборку.`, 'success');
   loadBtn.disabled = false;
 }
 
@@ -296,7 +296,7 @@ function renderDetail(av) {
   }
 
   if (av.relics && av.relics.length) {
-    html += `<div class="build-section"><h3>Реликвии</h3><div class="relic-list">`;
+    html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     av.relics.forEach(r => {
       const main = r.main_stat ? `${r.main_stat.name}: ${r.main_stat.value}` : '';
       html += `<div class="relic-item">
@@ -317,12 +317,16 @@ function renderDetail(av) {
     html += `</div>`;
   }
 
+  if (!av.light_cone && !av.relics && !av.stats) {
+    html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны для этого персонажа</p></div>`;
+  }
+
   detailPanel.innerHTML = html;
 }
 
 loadBtn.addEventListener('click', () => loadShowcase(uidInput.value.trim()));
 uidInput.addEventListener('keydown', e => { if (e.key === 'Enter') loadShowcase(uidInput.value.trim()); });
-showStatus('Введите UID и нажмите «Загрузить»', 'info');
+showStatus('Введите любой UID Honkai: Star Rail и нажмите «Загрузить»', 'info');
 </script>
 </body>
 </html>
