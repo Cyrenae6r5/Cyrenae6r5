@@ -110,9 +110,9 @@ h1 {
 <body>
 <div class="container">
   <h1>HSR Builds Viewer</h1>
-  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID (любой UID, Enka + справочник)</p>
+  <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID</p>
   <div class="search-bar">
-    <input type="text" id="uidInput" placeholder="Введите любой UID (например, 713191418)" maxlength="12" />
+    <input type="text" id="uidInput" placeholder="Введите любой UID" maxlength="12" />
     <button id="loadBtn">Загрузить</button>
   </div>
   <div id="status" class="status" style="display:none;"></div>
@@ -121,8 +121,6 @@ h1 {
 </div>
 
 <script>
-const HSRMAPS_BASE = 'https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en';
-let characterData = null;
 let currentData = null;
 
 const uidInput = document.getElementById('uidInput');
@@ -137,107 +135,39 @@ function showStatus(msg, type = 'info') {
   statusEl.textContent = msg;
 }
 
-function getCharInfo(id) {
-  if (!characterData) return null;
-  return characterData[String(id)] || null;
-}
-
 function getCharName(av) {
-  const id = av.avatar_id ?? av.id ?? av.avatarId ?? 0;
-  const info = getCharInfo(id);
-  if (info && info.name) return info.name;
-  if (av.name) return av.name;
-  return `Персонаж #${id}`;
-}
-
-function getIconUrl(av) {
-  const id = av.avatar_id ?? av.id ?? av.avatarId ?? 0;
-  const info = getCharInfo(id);
-  if (info && info.icon) {
-    if (info.icon.startsWith('http')) return info.icon;
-    return `${HSRMAPS_BASE}/${info.icon}`;
-  }
-  const icon = av.avatar_icon || av.avatarIcon || av.icon || '';
-  if (icon) {
-    if (icon.startsWith('http')) return icon;
-    return `https://enka.network/ui/${icon}.png`;
-  }
-  return '';
+  return av.name || `Персонаж #${av.avatarId || av.avatar_id || '?'}`;
 }
 
 function getInitial(name) {
   return (name || '?').trim().charAt(0).toUpperCase();
 }
 
-async function loadCharacterData() {
-  if (characterData) return characterData;
-  try {
-    showStatus('Загрузка справочника персонажей...', 'info');
-    const resp = await fetch(`${HSRMAPS_BASE}/avatar.json`);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    characterData = await resp.json();
-    return characterData;
-  } catch (e) {
-    console.warn('Не удалось загрузить справочник:', e);
-    characterData = {};
-    return characterData;
-  }
-}
-
-function buildUrls(target) {
-  const enc = encodeURIComponent(target);
-  return [
-    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
-    `https://api.allorigins.win/raw?url=${enc}`,
-    `https://corsproxy.io/?${enc}`,
-    target
-  ];
-}
-
-async function fetchJson(url) {
-  const resp = await fetch(url);
-  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-  const text = await resp.text();
-  try { return JSON.parse(text); } catch (e) {
-    const s = text.indexOf('{'), en = text.lastIndexOf('}');
-    if (s >= 0 && en > s) return JSON.parse(text.slice(s, en + 1));
-    throw new Error('Не JSON');
-  }
-}
-
 async function loadShowcase(uid) {
-  if (!uid || uid.length < 9) { showStatus('Введите корректный UID (9–12 цифр)', 'error'); return; }
+  if (!uid || uid.length < 9) { showStatus('Введите корректный UID', 'error'); return; }
   loadBtn.disabled = true;
   characterGrid.innerHTML = '';
   detailPanel.style.display = 'none';
 
-  await loadCharacterData();
+  try {
+    showStatus('Загрузка данных...', 'info');
+    const target = `https://enka.network/api/hsr/uid/${uid}`;
+    const proxyUrl = `/.netlify/functions/proxy?url=${encodeURIComponent(target)}`;
+    const resp = await fetch(proxyUrl);
+    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+    const data = await resp.json();
 
-  const target = `https://enka.network/api/hsr/uid/${uid}`;
-  const urls = buildUrls(target);
-  let data = null, lastError = null;
+    // Извлекаем список персонажей из разных возможных мест
+    let list = data.avatar_list;
+    if (!list && data.detailInfo) list = data.detailInfo.avatarDetailList || data.detailInfo.avatar_list;
+    if (!list) throw new Error('Персонажи не найдены');
 
-  for (let i = 0; i < urls.length; i++) {
-    try {
-      showStatus(`Загрузка данных (шлюз #${i + 1})...`, 'info');
-      const json = await fetchJson(urls[i]);
-      if (json.error) throw new Error(json.error);
-      let list = json.avatar_list || (json.playerDetail && json.playerDetail.avatar_list);
-      if (!list && json.detailInfo) list = json.detailInfo.avatarDetailList || [];
-      if (list && list.length) { data = { ...json, avatar_list: list }; break; }
-      throw new Error('Витрина пуста или закрыта');
-    } catch (e) { lastError = e; }
+    currentData = { data, list };
+    renderGrid(list);
+    showStatus(`Загружено персонажей: ${list.length}. Нажми на карточку.`, 'success');
+  } catch (e) {
+    showStatus(`Ошибка: ${e.message}`, 'error');
   }
-
-  if (!data) {
-    showStatus(`Ошибка загрузки: ${lastError ? lastError.message : 'неизвестно'}`, 'error');
-    loadBtn.disabled = false;
-    return;
-  }
-
-  currentData = data;
-  renderGrid(data.avatar_list);
-  showStatus(`Загружено персонажей: ${data.avatar_list.length}. Нажми на карточку, чтобы увидеть сборку.`, 'success');
   loadBtn.disabled = false;
 }
 
@@ -246,14 +176,15 @@ function renderGrid(avatars) {
   avatars.forEach(av => {
     const card = document.createElement('div');
     card.className = 'character-card';
-    const id = av.avatar_id ?? av.id ?? av.avatarId;
+    const id = av.avatarId ?? av.avatar_id ?? av.id;
     card.dataset.id = id;
 
     const name = getCharName(av);
-    const iconUrl = getIconUrl(av);
+    const iconUrl = av.icon || av.avatar_icon || '';
+
     card.innerHTML = `
       <div class="avatar">
-        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
+        ${iconUrl ? `<img src="${iconUrl}" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="name">${name}</div>
       <div class="level">Ур. ${av.level || '?'}</div>
@@ -263,61 +194,68 @@ function renderGrid(avatars) {
   });
 }
 
-function buildUrls(target) {
-  const enc = encodeURIComponent(target);
-  return [
-    `/.netlify/functions/proxy?url=${enc}`,
-    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
-    target
-  ];
+function selectCharacter(id) {
+  if (!currentData) return;
+  document.querySelectorAll('.character-card').forEach(c =>
+    c.classList.toggle('selected', c.dataset.id === String(id))
+  );
+  const av = currentData.list.find(a => String(a.avatarId ?? a.avatar_id ?? a.id) === String(id));
+  if (av) renderDetail(av);
+}
+
+function getStatValue(av, statId) {
+  if (!av.stats) return null;
+  const s = av.stats.find(x => x.statId === statId || x.id === statId);
+  return s ? s.value : null;
 }
 
 function renderDetail(av) {
   detailPanel.style.display = 'block';
   const name = getCharName(av);
-  const iconUrl = getIconUrl(av);
   let html = `
     <div class="detail-header">
-      <div class="big-avatar">
-        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
-      </div>
+      <div class="big-avatar">${getInitial(name)}</div>
       <div class="info">
         <h2>${name}</h2>
-        <div class="meta">Уровень ${av.level || '?'} · Ранг ${av.promotion || '?'} · Эйдолон ${av.rank || 0}</div>
+        <div class="meta">Уровень ${av.level || '?'} · Эйдолон ${av.rank || 0}</div>
       </div>
     </div>
   `;
 
-  if (av.light_cone) {
-    const lc = av.light_cone;
+  // Световой конус — в Enka это поле equipment или light_cone
+  const lc = av.equipment || av.light_cone;
+  if (lc) {
     html += `<div class="build-section"><h3>Световой конус</h3>
-      <div class="stat-row"><span class="label">${lc.name || '?'}</span>
+      <div class="stat-row"><span class="label">${lc.name || lc.item_id || '?'}</span>
       <span class="value">Ур. ${lc.level || '?'} · ${lc.rank || 0}★</span></div></div>`;
   }
 
-  if (av.relics && av.relics.length) {
+  // Реликвии — поле relicList или relics
+  const relics = av.relicList || av.relics;
+  if (relics && relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
-    av.relics.forEach(r => {
-      const main = r.main_stat ? `${r.main_stat.name}: ${r.main_stat.value}` : '';
+    relics.forEach(r => {
+      const mainStat = r.mainAffixData || (r.main_stat ? `${r.main_stat.name}: ${r.main_stat.value}` : '');
       html += `<div class="relic-item">
-        <span class="slot">${r.slot || '?'}</span>
-        <span class="set-name">${r.set_name || '?'}</span>
-        <span class="main-stat">${main}</span>
+        <span class="slot">${r.slotId || r.slot || '?'}</span>
+        <span class="set-name">${r.setName || r.set_name || r.setId || '?'}</span>
+        <span class="main-stat">${mainStat}</span>
       </div>`;
     });
     html += `</div></div>`;
   }
 
+  // Характеристики — stats
   if (av.stats && av.stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     av.stats.forEach(s => {
-      html += `<div class="stat-row"><span class="label">${s.name || '?'}</span>
-        <span class="value">${s.value || '?'}</span></div>`;
+      html += `<div class="stat-row"><span class="label">${s.statId || s.name || '?'}</span>
+        <span class="value">${s.value || s.displayValue || '?'}</span></div>`;
     });
     html += `</div>`;
   }
 
-  if (!av.light_cone && !av.relics && !av.stats) {
+  if (!lc && !relics && !av.stats) {
     html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны для этого персонажа</p></div>`;
   }
 
