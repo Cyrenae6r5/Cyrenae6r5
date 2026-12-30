@@ -16,7 +16,6 @@ h1 {
   font-size: 2rem; font-weight: 700; margin-bottom: 6px;
   background: linear-gradient(135deg, #c9a0ff, #7eb8ff, #8affd0);
   -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-  letter-spacing: -0.5px;
 }
 .subtitle { color: #8080a0; font-size: 0.85rem; margin-bottom: 24px; }
 .search-bar { display: flex; gap: 10px; margin-bottom: 24px; }
@@ -24,27 +23,22 @@ h1 {
   flex: 1; padding: 14px 18px; border-radius: 14px;
   border: 1px solid #2a2a4a; background: rgba(26,26,46,0.8);
   color: #e8e8f0; font-size: 1rem; outline: none;
-  backdrop-filter: blur(10px);
 }
-.search-bar input:focus { border-color: #7eb8ff; box-shadow: 0 0 0 3px rgba(126,184,255,0.15); }
+.search-bar input:focus { border-color: #7eb8ff; }
 .search-bar button {
   padding: 14px 28px; border-radius: 14px; border: none;
   background: linear-gradient(135deg, #6b4cff, #4a8cff);
   color: #fff; font-size: 1rem; font-weight: 600;
-  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
-  box-shadow: 0 4px 15px rgba(107,76,255,0.4);
+  cursor: pointer; transition: opacity 0.2s;
 }
-.search-bar button:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(107,76,255,0.5); }
 .search-bar button:disabled { opacity: 0.5; cursor: not-allowed; }
 .status {
   padding: 12px 16px; border-radius: 12px;
   background: rgba(26,26,46,0.8); border: 1px solid #2a2a4a;
   margin-bottom: 20px; font-size: 0.9rem; color: #a0a0c0;
-  backdrop-filter: blur(10px);
 }
 .status.error { border-color: #ff4a6a; color: #ff8a9a; background: rgba(255,74,106,0.08); }
 .status.success { border-color: #4aff8a; color: #8affaa; background: rgba(74,255,138,0.08); }
-
 .character-grid {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 14px; margin-bottom: 28px;
@@ -52,16 +46,12 @@ h1 {
 .character-card {
   background: linear-gradient(160deg, rgba(30,30,55,0.9), rgba(20,20,40,0.9));
   border: 1px solid #2a2a4a; border-radius: 16px;
-  padding: 16px 12px; cursor: pointer; transition: all 0.2s;
-  text-align: center; backdrop-filter: blur(10px);
+  padding: 16px 12px; cursor: pointer; transition: all 0.2s; text-align: center;
 }
-.character-card:hover {
-  border-color: #7eb8ff; transform: translateY(-3px);
-  box-shadow: 0 8px 25px rgba(126,184,255,0.2);
-}
+.character-card:hover { border-color: #7eb8ff; transform: translateY(-3px); }
 .character-card.selected {
   border-color: #c9a0ff;
-  box-shadow: 0 0 0 2px rgba(201,160,255,0.4), 0 8px 25px rgba(201,160,255,0.25);
+  box-shadow: 0 0 0 2px rgba(201,160,255,0.4);
 }
 .character-card .avatar {
   width: 76px; height: 76px; border-radius: 50%; margin: 0 auto 10px;
@@ -73,12 +63,10 @@ h1 {
 .character-card .avatar img { width: 100%; height: 100%; object-fit: cover; }
 .character-card .name { font-weight: 600; font-size: 0.92rem; margin-bottom: 4px; color: #f0f0ff; }
 .character-card .level { font-size: 0.78rem; color: #8080a0; }
-
 .detail-panel {
   background: linear-gradient(160deg, rgba(30,30,55,0.95), rgba(20,20,40,0.95));
   border: 1px solid #2a2a4a; border-radius: 20px;
-  padding: 28px; margin-top: 8px; backdrop-filter: blur(12px);
-  box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  padding: 28px; margin-top: 8px;
 }
 .detail-header {
   display: flex; gap: 20px; align-items: center;
@@ -91,12 +79,10 @@ h1 {
   display: flex; align-items: center; justify-content: center;
   font-size: 2.2rem; font-weight: 700; color: #c9a0ff; overflow: hidden;
   border: 3px solid rgba(201,160,255,0.4);
-  box-shadow: 0 0 20px rgba(201,160,255,0.25);
 }
 .detail-header .big-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .detail-header .info h2 { font-size: 1.5rem; margin-bottom: 6px; color: #fff; }
 .detail-header .info .meta { color: #9a9ac0; font-size: 0.9rem; }
-
 .build-section { margin-top: 24px; }
 .build-section h3 {
   font-size: 0.9rem; color: #c9a0ff; margin-bottom: 12px;
@@ -110,7 +96,6 @@ h1 {
 }
 .stat-row .label { color: #9a9ac0; }
 .stat-row .value { font-weight: 600; color: #e8e8f0; }
-
 .relic-list { display: flex; flex-direction: column; gap: 8px; }
 .relic-item {
   display: flex; justify-content: space-between; align-items: center;
@@ -121,10 +106,8 @@ h1 {
 .relic-item .slot { color: #7eb8ff; font-weight: 600; min-width: 60px; }
 .relic-item .set-name { flex: 1; color: #d0d0f0; }
 .relic-item .main-stat { color: #c9a0ff; font-weight: 600; }
-
 .empty-state { text-align: center; padding: 40px 20px; color: #606080; }
 .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
-
 @media (max-width: 600px) {
   body { padding: 12px; }
   .character-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
@@ -137,7 +120,7 @@ h1 {
   <h1>HSR Builds Viewer</h1>
   <p class="subtitle">Просмотр сборок Honkai: Star Rail по UID</p>
   <div class="search-bar">
-    <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" value="713191418" />
+    <input type="text" id="uidInput" placeholder="Введите UID" maxlength="12" value="713191418" />
     <button id="loadBtn">Загрузить</button>
   </div>
   <div id="status" class="status" style="display:none;"></div>
@@ -146,16 +129,7 @@ h1 {
 </div>
 
 <script>
-// Справочники (будут загружены с GitHub HSRMaps)
-let CHAR_DATA = {};
-let LC_DATA = {};
-let RELIC_DATA = {};
-
-const uidInput = document.getElementById('uidInput');
-const loadBtn = document.getElementById('loadBtn');
-const statusEl = document.getElementById('status');
-const characterGrid = document.getElementById('characterGrid');
-const detailPanel = document.getElementById('detailPanel');
+let CHAR_DATA = {}, LC_DATA = {}, RELIC_DATA = {};
 let currentData = null;
 
 const STAT_NAMES = {
@@ -163,9 +137,13 @@ const STAT_NAMES = {
   7:'SPD', 8:'CRIT Rate', 9:'CRIT DMG', 10:'Break Effect',
   11:'Energy Regen', 12:'Effect Hit Rate', 13:'Effect RES'
 };
-const SLOT_NAMES = {
-  1:'Голова', 2:'Руки', 3:'Тело', 4:'Ноги', 5:'Планарная сфера', 6:'Верёвка'
-};
+const SLOT_NAMES = { 1:'Голова', 2:'Руки', 3:'Тело', 4:'Ноги', 5:'Сфера', 6:'Верёвка' };
+
+const uidInput = document.getElementById('uidInput');
+const loadBtn = document.getElementById('loadBtn');
+const statusEl = document.getElementById('status');
+const characterGrid = document.getElementById('characterGrid');
+const detailPanel = document.getElementById('detailPanel');
 
 function showStatus(msg, type='info') {
   statusEl.style.display='block';
@@ -173,17 +151,22 @@ function showStatus(msg, type='info') {
   statusEl.textContent=msg;
 }
 
+async function fetchViaProxy(url) {
+  const proxyUrl = `/.netlify/functions/proxy?url=${encodeURIComponent(url)}`;
+  const resp = await fetch(proxyUrl);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+  return resp.json();
+}
+
 async function loadDictionaries() {
   try {
     const base = 'https://raw.githubusercontent.com/FortOfFans/HSRMaps/master/en';
     const [chars, lcs, relics] = await Promise.all([
-      fetch(`${base}/avatar.json`).then(r=>r.json()).catch(()=>({})),
-      fetch(`${base}/light_cone.json`).then(r=>r.json()).catch(()=>({})),
-      fetch(`${base}/relic.json`).then(r=>r.json()).catch(()=>({}))
+      fetchViaProxy(`${base}/avatar.json`).catch(()=>({})),
+      fetchViaProxy(`${base}/light_cone.json`).catch(()=>({})),
+      fetchViaProxy(`${base}/relic.json`).catch(()=>({}))
     ]);
-    CHAR_DATA = chars;
-    LC_DATA = lcs;
-    RELIC_DATA = relics;
+    CHAR_DATA = chars; LC_DATA = lcs; RELIC_DATA = relics;
   } catch(e) { console.warn('Справочники не загружены', e); }
 }
 
@@ -220,19 +203,13 @@ async function loadShowcase(uid) {
 
   try {
     showStatus('Загрузка данных...', 'info');
-    const target = `https://enka.network/api/hsr/uid/${uid}`;
-    const proxyUrl = `/.netlify/functions/proxy?url=${encodeURIComponent(target)}`;
-    const resp = await fetch(proxyUrl);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const data = await resp.json();
-
+    const data = await fetchViaProxy(`https://enka.network/api/hsr/uid/${uid}`);
     let list = data.avatar_list;
     if (!list && data.detailInfo) list = data.detailInfo.avatarDetailList || data.detailInfo.avatar_list;
     if (!list) throw new Error('Персонажи не найдены');
-
     currentData = { data, list };
     renderGrid(list);
-    showStatus(`Загружено персонажей: ${list.length}. Нажми на карточку.`, 'success');
+    showStatus(`Загружено персонажей: ${list.length}`, 'success');
   } catch(e) {
     showStatus(`Ошибка: ${e.message}`, 'error');
   }
@@ -285,7 +262,6 @@ function renderDetail(av) {
     </div>
   `;
 
-  // Световой конус
   const lc = av.equipment || av.light_cone;
   if (lc) {
     html += `<div class="build-section"><h3>Световой конус</h3>
@@ -293,7 +269,6 @@ function renderDetail(av) {
       <span class="value">Ур. ${lc.level || '?'} · ${lc.rank || 0}★</span></div></div>`;
   }
 
-  // Реликвии
   const relics = av.relicList || av.relics;
   if (relics && relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
@@ -312,7 +287,6 @@ function renderDetail(av) {
     html += `</div></div>`;
   }
 
-  // Статы
   if (av.stats && av.stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
     av.stats.forEach(s => {
