@@ -54,10 +54,7 @@ h1 {
   text-align: center;
 }
 .character-card:hover { border-color: #7eb8ff; transform: translateY(-3px); }
-.character-card.selected {
-  border-color: #c9a0ff;
-  box-shadow: 0 0 0 2px rgba(201,160,255,0.45);
-}
+.character-card.selected { border-color: #c9a0ff; box-shadow: 0 0 0 2px rgba(201,160,255,0.45); }
 .character-card .avatar {
   width: 78px; height: 78px; border-radius: 50%; margin: 0 auto 10px;
   background: linear-gradient(135deg, #2e2e56, #1e1e3a);
@@ -112,6 +109,11 @@ h1 {
 .relic-item .slot { color: #7eb8ff; font-weight: 700; min-width: 76px; }
 .relic-item .set-name { flex: 1; color: #e0e0f8; min-width: 120px; }
 .relic-item .main-stat { color: #c9a0ff; font-weight: 700; text-align: right; }
+.sub-stats { width: 100%; margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+.sub-stat-chip {
+  font-size: 0.78rem; color: #9090b8; background: rgba(20,20,40,0.6);
+  padding: 3px 8px; border-radius: 6px;
+}
 .empty-state { text-align: center; padding: 44px 20px; color: #6a6a90; }
 .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
 @media (max-width: 600px) {
@@ -129,12 +131,10 @@ h1 {
 <div class="container">
   <h1>HSR Builds Viewer</h1>
   <p class="subtitle">Сборки Honkai: Star Rail по UID · Enka.Network</p>
-
   <div class="search-bar">
     <input type="text" id="uidInput" placeholder="Введите UID (например, 713191418)" maxlength="12" inputmode="numeric" />
     <button id="loadBtn">Загрузить</button>
   </div>
-
   <div id="status" class="status" style="display:none;"></div>
   <div id="characterGrid" class="character-grid"></div>
   <div id="detailPanel" class="detail-panel" style="display:none;"></div>
@@ -212,9 +212,7 @@ function getCharName(av) {
 function getCharIcon(av) {
   const id = Number(av.avatarId ?? av.avatar_id ?? av.id ?? 0);
   const info = getCharInfo(id);
-  if (info && info.icon) {
-    return `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${info.icon}`;
-  }
+  if (info && info.icon) return `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${info.icon}`;
   if (av.icon) return av.icon;
   return '';
 }
@@ -225,9 +223,7 @@ function getLCName(itemId) {
 }
 function getLCIcon(itemId) {
   const info = LC_DATA[String(itemId)];
-  if (info && info.icon) {
-    return `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${info.icon}`;
-  }
+  if (info && info.icon) return `https://raw.githubusercontent.com/Mar-7th/StarRailRes/master/${info.icon}`;
   return '';
 }
 function getRelicSetName(setId) {
@@ -287,9 +283,7 @@ function renderGrid(avatars) {
     const iconUrl = getCharIcon(av);
     card.innerHTML = `
       <div class="avatar">
-        ${iconUrl
-          ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">`
-          : getInitial(name)}
+        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="name">${name}</div>
       <div class="level">Ур. ${av.level ?? '?'}</div>
@@ -319,9 +313,7 @@ function renderDetail(av) {
   let html = `
     <div class="detail-header">
       <div class="big-avatar">
-        ${iconUrl
-          ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">`
-          : getInitial(name)}
+        ${iconUrl ? `<img src="${iconUrl}" alt="" onerror="this.style.display='none';this.parentElement.textContent='${getInitial(name)}'">` : getInitial(name)}
       </div>
       <div class="info">
         <h2>${name}</h2>
@@ -330,14 +322,28 @@ function renderDetail(av) {
     </div>
   `;
 
+  // --- Разбираем equipList (правильная структура Enka) ---
+  const equipList = av.equipList || [];
+  let lightCone = null;
+  const relics = [];
+
+  equipList.forEach(eq => {
+    if (eq.itemType === 'ITEM_WEAPON' || eq.weapon) {
+      lightCone = eq;
+    } else if (eq.itemType === 'ITEM_RELIQUARY' || eq.reliquary) {
+      relics.push(eq);
+    }
+  });
+
   // --- Световой конус ---
-  const lc = av.equipment || av.light_cone || null;
-  if (lc) {
-    const itemId = lc.item_id ?? lc.itemId ?? lc.id ?? 0;
+  if (lightCone) {
+    const flat = lightCone.flat || {};
+    const itemId = flat.itemId ?? lightCone.itemId ?? 0;
     const lcName = getLCName(itemId);
     const lcIcon = getLCIcon(itemId);
-    const level = lc.level ?? '?';
-    const lcRank = lc.rank ?? 0;
+    const level = lightCone.weapon?.level ?? '?';
+    const rank = lightCone.weapon?.rank ?? ((lightCone.weapon?.affixMap?.['0'] ?? 0) + 1);
+
     html += `
       <div class="build-section">
         <h3>Световой конус</h3>
@@ -346,40 +352,41 @@ function renderDetail(av) {
             ${lcIcon ? `<img src="${lcIcon}" style="width:36px;height:36px;border-radius:8px;vertical-align:middle;margin-right:8px" onerror="this.style.display='none'">` : ''}
             ${lcName}
           </span>
-          <span class="main-stat">Ур. ${level} · ${lcRank}★</span>
+          <span class="main-stat">Ур. ${level} · ${rank}★</span>
         </div>
       </div>
     `;
   }
 
   // --- Реликвии ---
-  const relics = av.relicList || av.relics || null;
-  if (relics && relics.length) {
+  if (relics.length) {
     html += `<div class="build-section"><h3>Реликвии и планарные украшения</h3><div class="relic-list">`;
     relics.forEach(r => {
-      const slotId = r.slot_id ?? r.slotId ?? r.slot ?? 0;
+      const flat = r.flat || {};
+      const reliquary = r.reliquary || {};
+      const slotId = flat.equipType ?? reliquary.slotId ?? 0;
       const slot = getSlotName(slotId);
-      const setId = r.set_id ?? r.setId ?? 0;
+      const setId = flat.setId ?? reliquary.setId ?? 0;
       const setName = getRelicSetName(setId);
-      const itemId = r.item_id ?? r.itemId ?? 0;
+      const itemId = flat.itemId ?? r.itemId ?? 0;
       const relicName = getRelicName(itemId);
-      const level = r.level ?? '?';
+      const level = reliquary.level ?? '?';
 
-      let mainStatText = '?';
-      const mainType = r.main_property_type ?? r.mainAffixData?.propertyType ?? r.main_stat?.propertyType;
-      const mainVal = r.main_property_value ?? r.mainAffixData?.value ?? r.main_stat?.value;
-      if (mainType !== undefined && mainVal !== undefined) {
-        mainStatText = `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}`;
-      }
+      // Основной стат
+      const main = flat.reliquaryMainstat || {};
+      const mainType = main.mainPropId ?? main.propertyType ?? 0;
+      const mainVal = main.statValue ?? main.value ?? 0;
+      const mainStatText = mainType ? `${getStatName(mainType)}: ${formatStatValue(mainType, mainVal)}` : '?';
 
-      const subStats = r.sub_affix_list || r.subAffixList || r.sub_stats || [];
+      // Субстаты
+      const subStats = flat.reliquarySubstats || [];
       let subHtml = '';
       if (subStats.length) {
-        subHtml = '<div style="width:100%;margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">';
+        subHtml = '<div class="sub-stats">';
         subStats.forEach(sub => {
-          const t = sub.property_type ?? sub.propertyType ?? sub.statId ?? 0;
-          const v = sub.value ?? 0;
-          subHtml += `<span style="font-size:0.78rem;color:#9090b8;background:rgba(20,20,40,0.6);padding:3px 8px;border-radius:6px">${getStatName(t)} +${formatStatValue(t, v)}</span>`;
+          const t = sub.propertyType ?? sub.mainPropId ?? 0;
+          const v = sub.value ?? sub.statValue ?? 0;
+          subHtml += `<span class="sub-stat-chip">${getStatName(t)} +${formatStatValue(t, v)}</span>`;
         });
         subHtml += '</div>';
       }
@@ -396,7 +403,7 @@ function renderDetail(av) {
     html += `</div></div>`;
   }
 
-  // --- Характеристики ---
+  // --- Характеристики персонажа ---
   const stats = av.stats || (av.detailInfo && av.detailInfo.stats) || null;
   if (stats && stats.length) {
     html += `<div class="build-section"><h3>Характеристики</h3>`;
@@ -408,7 +415,7 @@ function renderDetail(av) {
     html += `</div>`;
   }
 
-  if (!lc && (!relics || !relics.length) && (!stats || !stats.length)) {
+  if (!lightCone && !relics.length && (!stats || !stats.length)) {
     html += `<div class="empty-state"><div class="icon">📦</div><p>Детальные данные сборки недоступны для этого персонажа</p></div>`;
   }
 
